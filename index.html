@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Fiyat Listesi</title>
+  <meta name="claude:search" content="Giriş panelli, mobil uyumlu fiyat listesi sayfası. Excel'den yüklenen ürünler gruplara göre listelenir, favoriye eklenir, ürün görseli paylaşılır ve sepetteki ürünlerden iskontolu, KDV'li fiyat teklifi PDF'i hazırlanır. Fiyat kataloğu veya teklif hazırlama aracı olarak da düşünülebilir.">
+  <style>
+    :root {
+      --bg: #f5f5f7; --card: #ffffff; --tx: #1d1d1f; --mu: #6e6e73; --ac: #c8102e; --bd: #e8e8ed;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #14171a;
+        --card: #1d2126;
+        --tx: #eceff2;
+        --mu: #9aa4af;
+        --bd: #2c323a
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #14171a;
+      --card: #1d2126;
+      --tx: #eceff2;
+      --mu: #9aa4af;
+      --bd: #2c323a
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--bd)
+    }
+
+    header>span {
+      grid-column: 3;
+      justify-self: end
+    }
+
+    h1 {
+      font-size: 18px;
+      margin: 0
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px
+    }
+
+    input[type=search] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--tx);
+      font-size: 16px;
+      margin-bottom: 12px
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px
+    }
+
+    .info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .nm {
+      font-weight: 600;
+      overflow-wrap: anywhere
+    }
+
+    .cd {
+      color: var(--mu);
+      font-size: 13px
+    }
+
+    .pr {
+      font-weight: 700;
+      color: var(--ac);
+      white-space: nowrap;
+      text-align: right
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 600;
+      background: var(--ac);
+      color: #fff
+    }
+
+    button.g {
+      background: var(--bd);
+      color: var(--tx)
+    }
+
+    .fv {
+      background: none;
+      color: var(--ac);
+      padding: 4px 8px;
+      font-size: 24px;
+      line-height: 1
+    }
+
+    .row.fav {
+      border-color: var(--ac)
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px
+    }
+
+    .tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+      background: var(--card);
+      color: var(--tx);
+      border: 1px solid var(--bd);
+      padding: 16px;
+      border-radius: 14px;
+      min-height: 84px
+    }
+
+    .tile small {
+      color: var(--mu);
+      font-weight: 400
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px
+    }
+
+    .bar h2 {
+      margin: 0;
+      font-size: 18px
+    }
+
+    .act {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .act b {
+      min-width: 24px;
+      text-align: center
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--bd)
+    }
+
+    @media(max-width:520px) {
+      .row {
+        flex-wrap: wrap
+      }
+
+      .fv {
+        order: 1
+      }
+
+      .pr {
+        order: 2
+      }
+
+      .act {
+        order: 3;
+        margin-left: auto
+      }
+
+      .info {
+        flex: 1 1 calc(100% - 30px);
+        min-width: 0
+      }
+
+      .thumb {
+        order: 1;
+        width: 34px;
+        height: 34px
+      }
+
+      #who {
+        display: none
+      }
+
+      h1 {
+        font-size: 16px
+      }
+
+      header button {
+        padding: 8px 10px;
+        font-size: 14px
+      }
+    }
+
+    .box {
+      background: var(--card);
+      border: 1px dashed var(--bd);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 14px
+    }
+
+    .gate {
+      max-width: 420px;
+      margin: 12vh auto;
+      text-align: center;
+      padding: 24px
+    }
+
+    .fm {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left
+    }
+
+    input.t {
+      padding: 12px;
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--tx);
+      font-size: 16px;
+      width: 100%
+    }
+
+    .ur {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--bd)
+    }
+
+    .ur span {
+      flex: 1;
+      overflow-wrap: anywhere
+    }
+
+    .er {
+      color: var(--ac);
+      font-size: 14px
+    }
+
+    .ok {
+      color: #1b7f46;
+      font-size: 14px
+    }
+
+    dialog#modal {
+      border: 0;
+      background: transparent;
+      padding: 16px;
+      max-width: 452px;
+      width: 100%;
+      margin: auto;
+      color: var(--tx)
+    }
+
+    dialog#modal::backdrop {
+      background: rgba(0, 0, 0, .6)
+    }
+
+    dialog#modal:not([open]) {
+      display: none
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    .mc {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .35)
+    }
+
+    .mc img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 12px
+    }
+
+    .mc .b {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    .mc .b button {
+      flex: 1 1 40%
+    }
+
+    .thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--bd);
+      flex-shrink: 0
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--ac);
+      background: transparent;
+      flex-shrink: 0
+    }
+
+    .dot.has {
+      background: var(--ac)
+    }
+  
+  
+    /* Apple mağazası esinli tema: gri zemin, beyaz yuvarlak kartlar, hap düğmeler (vurgu kırmızı) */
+    h1 { font-weight: 600 }
+    header { border-bottom-color: transparent }
+    .row, .tile { border-color: transparent; border-radius: 18px }
+    .tile { border-radius: 20px }
+    .row.fav { border-color: var(--ac) }
+    .pr { color: var(--tx) }
+    input[type=search], input.t { border-color: transparent; border-radius: 980px; padding-left: 18px; padding-right: 18px }
+    button { border-radius: 980px; padding: 10px 18px }
+    .fv { border-radius: 0; padding: 4px 8px }
+    .mc { border-radius: 24px }
+    .gate { background: var(--card); border-radius: 24px }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Fiyat Listesi</h1><button id="tq" hidden>Teklif (0)</button><span><span id="who" class="cd"></span> <button
+        class="g" id="am" hidden>Yönetim</button> <button class="g" id="out" hidden>Çıkış</button></span>
+  </header>
+  <div id="gate" class="gate" hidden>
+    <h2 id="gt">Giriş</h2>
+    <p id="gm" class="cd"></p>
+    <div class="fm" id="gf"><input class="t" id="gn" placeholder="Ad Soyad" hidden><input class="t" id="gu"
+        placeholder="Kullanıcı adı / e-posta" autocomplete="username"><input class="t" id="gp" type="password"
+        placeholder="Şifre" autocomplete="current-password"><label class="cd"><input type="checkbox" id="rm" checked>
+        Beni hatırla</label><button id="gb">Giriş yap</button>
+      <div class="er" id="ge"></div>
+    </div>
+    <p class="cd" style="margin-top:28px;font-size:13px">Bu site Emre ALTUNAYDIN tarafından hazırlanmıştır. Tüm hakları
+      saklıdır.</p>
+  </div>
+  <main id="app" hidden>
+    <div id="admin" hidden>
+      <div class="bar"><button class="g" id="ab">← Geri</button>
+        <h2>Yönetim</h2>
+      </div>
+      <div class="box"><b>Kullanıcılar</b>
+        <div id="ul"></div><br>
+        <b>Yeni üye ekle</b>
+        <div class="fm"><input class="t" id="nn" placeholder="Ad Soyad" autocomplete="off"><input class="t" id="nu"
+            placeholder="Kullanıcı adı" autocomplete="off"><input class="t" id="np" type="password"
+            placeholder="Şifre (en az 6 karakter)" autocomplete="new-password"><button id="na">Üye ekle</button></div>
+        <br>
+        <b>Seçili kullanıcıyı düzenle</b> <span id="es" class="cd">(listeden "Düzenle" seçin)</span>
+        <div class="fm"><input class="t" id="en" placeholder="Ad Soyad"><input class="t" id="cp" type="password"
+            placeholder="Yeni şifre (boş bırakırsanız değişmez)" autocomplete="new-password"><button class="g"
+            id="cb">Değişiklikleri kaydet</button>
+          <div class="er" id="ae"></div>
+        </div>
+      </div>
+      <div class="box"><b>Fiyat listesi (Excel)</b><br>Varsayılan olarak <b>fiyat listesi.xlsx</b> gömülüdür; yeni bir
+        Excel (.xlsx / .xls) yüklerseniz güncellenir.<br>
+        <small class="cd">Gerekli sütunlar: Stok Kodu, Stok Adı, YURTİÇİ SATIŞ (opsiyonel: Ara Grubu, Alt Grubu,
+          Birimi_1, YURTİÇİ SATIŞ_1)</small><br><br>
+        <div class="act"><input type="file" id="xl" accept=".xlsx,.xls"><button type="button" class="g"
+            id="xlDef">Gömülü Excel'i yükle</button></div> <span id="st" class="cd"></span>
+      </div>
+      <div class="box"><b>Döviz kuru</b> <small class="cd">(Günlük kur otomatik çekilir veya elle girilir, TL)</small>
+        <div class="fm"><input class="t" id="re" inputmode="decimal" placeholder="Euro kuru (örn. 55,0916)"><input
+            class="t" id="ru" inputmode="decimal" placeholder="Dolar kuru (örn. 50,8851)">
+          <div class="act"><button id="rb">Kuru kaydet</button><button type="button" class="g" id="rfb">Günlük kuru
+              çek</button></div>
+          <div class="er" id="rmsg"></div>
+        </div>
+      </div>
+      <div class="box"><b>Ürün görselleri</b> <small class="cd">(<b>images</b> klasöründeki görseller otomatik
+          kullanılır; ayrıca buradan yükleyebilirsiniz. / yerine -, tire/alt çizgi ve .jpg/.jpeg/.png/.webp fark
+          etmez)</small><br><br>
+        <div class="act">
+          <button type="button" id="imBtn">Görselleri seç</button>
+          <button type="button" class="g" id="dirBtn">images klasörünü seç</button>
+          <button type="button" class="g" id="imClr">Belleği temizle</button>
+        </div>
+        <input type="file" id="im" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden>
+        <input type="file" id="imDir" webkitdirectory directory multiple hidden>
+        <div id="ist" class="cd" style="margin-top:8px"></div>
+      </div>
+      <div class="box"><b>PDF Firma Logosu</b> <small class="cd">(opsiyonel, PDF tekliflerin sağ üstünde
+          görünür)</small><br><br>
+        <div class="act">
+          <input type="file" id="lg" accept=".jpg,.jpeg,.png,.webp,image/*" style="max-width:100%">
+          <button type="button" class="g" id="lgClr">Logoyu kaldır</button>
+        </div>
+        <div id="lstg" class="cd" style="margin-top:6px"></div>
+      </div>
+      <div class="box"><b>Yedekleme (JSON)</b> <small class="cd">(kullanıcılar, katalog ve döviz kurunu başka
+          cihaza/tarayıcıya aktarın)</small><br><br>
+        <div class="act">
+          <button type="button" class="g" id="expBtn">Yedeği indir (.json)</button>
+          <button type="button" class="g" id="impBtn">Yedekten yükle</button>
+          <input type="file" id="imp" accept=".json,application/json" hidden>
+        </div>
+        <div id="bkst" class="cd" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div id="lst"><input type="search" id="q" placeholder="Ürün adı veya stok kodu ara…">
+      <div id="nav"></div>
+      <div class="grid" id="grid"></div>
+      <div id="list"></div>
+      <p id="upd" class="cd"></p>
+    </div>
+    <div id="quote" hidden></div>
+  </main>
+  <dialog id="modal" aria-label="Ürün görseli önizleme">
+    <div class="mc"><img id="img" alt="Ürün görseli">
+      <div class="b"><button id="sh">Paylaş</button><button class="g" id="wa">WhatsApp</button><button class="g" id="sj">JPEG kaydet</button><button class="g" id="sp">PDF kaydet</button><button class="g" id="cl">Kapat</button></div>
+    </div>
+  </dialog>
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script async src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    let items = [], blob = null, fname = 'urun.jpg', modalUrl = null, shareMeta = { title: '', text: '' };
+
+    // Yerel depolama anahtarları
+    const K_USERS = 'fl_users_v1', K_CAT = 'fl_catalog_v1', K_RATE = 'fl_rates_v1', K_REM = 'fu';
+    const readJ = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (_) { return d } };
+    // Ortak veri (Netlify): kullanıcılar, katalog, kur ve görseller sunucuda tutulur; yerel kayıt önbellek olarak kalır
+    const SYNC = { [K_USERS]: 'users', [K_CAT]: 'catalog', [K_RATE]: 'rate' };
+    let ONLINE = false, TOKEN = null, SRV_IMGS = [], PEND = Promise.resolve();
+    const apiCall = async (path, o = {}) => {
+      const r = await fetch('/api/' + path, { ...o, headers: { ...(o.headers || {}), ...(TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}) } });
+      if (!r.ok) throw new Error(String(r.status)); return r;
+    };
+    const writeJ = (k, v) => {
+      let ok = false; try { localStorage.setItem(k, JSON.stringify(v)); ok = true } catch (_) { }
+      if (ONLINE && SYNC[k]) PEND = PEND.then(() => apiCall('doc/' + SYNC[k], { method: 'PUT', body: JSON.stringify(v) })).catch(() => { });
+      return ok;
+    };
+    async function shrink(b) {
+      try {
+        const bm = await createImageBitmap(b), r = Math.min(1, 1200 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+        c.width = Math.round(bm.width * r); c.height = Math.round(bm.height * r);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bm, 0, 0, c.width, c.height);
+        return await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85)) || b;
+      } catch (_) { return b }
+    }
+    async function uploadImgs(recs) {
+      for (const r of recs) {
+        try {
+          const b = await shrink(r.blob);
+          await apiCall('img/' + encodeURIComponent(r.key), { method: 'PUT', headers: { 'X-Meta': encodeURIComponent(JSON.stringify({ name: r.name, compact: r.compact, rank: r.rank, type: b.type || 'image/jpeg' })) }, body: b });
+        } catch (_) { }
+      }
+      try { SRV_IMGS = (await (await apiCall('data')).json()).imgs || [] } catch (_) { }
+    }
+    async function pushLocal() {
+      toast('Veriler sunucuya aktarılıyor…');
+      const cat = readJ(K_CAT, null), rt = readJ(K_RATE, null);
+      if (cat && cat.items && cat.items.length) await apiCall('doc/catalog', { method: 'PUT', body: JSON.stringify(cat) }).catch(() => { });
+      if (rt && rt.eur > 0) await apiCall('doc/rate', { method: 'PUT', body: JSON.stringify(rt) }).catch(() => { });
+      try { const lg = await idbGetMeta('logo'); if (lg && lg.blob) await apiCall('logo', { method: 'PUT', headers: { 'X-Meta': encodeURIComponent(JSON.stringify({ type: lg.blob.type || 'image/png' })) }, body: lg.blob }) } catch (_) { }
+      try { const l = (await idbAllImages()).filter(r => r.blob); if (l.length) await uploadImgs(l) } catch (_) { }
+      toast('Aktarım tamamlandı.');
+    }
+    async function pullData(isAdm) {
+      const d = await (await apiCall('data')).json();
+      if (d.catalog && Array.isArray(d.catalog.items) && d.catalog.items.length) {
+        try { localStorage.setItem(K_CAT, JSON.stringify(d.catalog)) } catch (_) { }
+        items = d.catalog.items; $('#upd').textContent = d.catalog.updated ? 'Son güncelleme: ' + d.catalog.updated + (d.catalog.source ? ' (' + d.catalog.source + ')' : '') : '';
+      } else if (isAdm) await pushLocal();
+      if (d.rate && d.rate.eur > 0) { try { localStorage.setItem(K_RATE, JSON.stringify(d.rate)) } catch (_) { } rate = d.rate; $('#re').value = d.rate.eur; $('#ru').value = d.rate.usd || '' }
+      SRV_IMGS = d.imgs || []; await reloadImages();
+      if (d.logo) { try { const b = await (await fetch('/api/logo')).blob(); await idbSetMeta('logo', { name: 'logo', blob: b }); await loadLogo() } catch (_) { } }
+    }
+    async function startSession(u, h) {
+      if (!ONLINE) return;
+      await PEND;
+      try {
+        const r = await fetch('/api/session', { method: 'POST', body: JSON.stringify({ u, h }) });
+        if (r.ok) { TOKEN = (await r.json()).token; const x = (users || []).find(y => y.u === u); await pullData(!!x && x.r === 'admin') }
+      } catch (_) { }
+    }
+
+    // IndexedDB (görseller + PDF logosu için)
+    const IDB_NAME = 'fiyat_listesi_media', IDB_VER = 1, ST_IMG = 'images', ST_META = 'meta';
+    let idbP = null;
+    function openIDB() {
+      if (idbP) return idbP;
+      if (!window.indexedDB) return Promise.reject(new Error('IndexedDB desteklenmiyor'));
+      idbP = new Promise((res, rej) => {
+        const req = indexedDB.open(IDB_NAME, IDB_VER);
+        req.onupgradeneeded = () => {
+          const d = req.result;
+          if (!d.objectStoreNames.contains(ST_IMG)) d.createObjectStore(ST_IMG, { keyPath: 'key' });
+          if (!d.objectStoreNames.contains(ST_META)) d.createObjectStore(ST_META);
+        };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+      return idbP;
+    }
+    async function idbAllImages() {
+      const d = await openIDB();
+      return new Promise((res, rej) => {
+        const tx = d.transaction(ST_IMG, 'readonly'), st = tx.objectStore(ST_IMG), req = st.getAll();
+        req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error);
+      });
+    }
+    async function idbPutImages(records) {
+      const d = await openIDB();
+      return new Promise((res, rej) => {
+        const tx = d.transaction(ST_IMG, 'readwrite'), st = tx.objectStore(ST_IMG);
+        records.forEach(r => st.put(r));
+        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function idbClearImages() {
+      const d = await openIDB();
+      return new Promise((res, rej) => {
+        const tx = d.transaction(ST_IMG, 'readwrite');
+        tx.objectStore(ST_IMG).clear();
+        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function idbGetMeta(k) {
+      const d = await openIDB();
+      return new Promise((res, rej) => {
+        const tx = d.transaction(ST_META, 'readonly'), req = tx.objectStore(ST_META).get(k);
+        req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error);
+      });
+    }
+    async function idbSetMeta(k, val) {
+      const d = await openIDB();
+      return new Promise((res, rej) => {
+        const tx = d.transaction(ST_META, 'readwrite'), st = tx.objectStore(ST_META);
+        if (val == null) st.delete(k); else st.put(val, k);
+        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    // Görsel anahtar normalizasyonu: uzantıyı at, /, -, _, \ ve çoklu boşluk farkını kaldır
+    const stripExt = s => String(s || '').replace(/\.(jpe?g|png|webp|gif|bmp)$/i, '');
+    const normKey = s => stripExt(s).replace(/[-_/\\]+/g, ' ').replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr').replace(/[ıi]/g, 'i');
+    const compactKey = s => normKey(s).replace(/\s+/g, '');
+    const FOLDER_IMAGES = ["CRGH 0-33106101.jpg", "CRGH 0-33107601.jpg", "CRGH 0-34102101-00-16.jpg", "CRGH 0-34102101-00-36.jpg", "CRGH 0-34103001-00-16.jpg", "CRGH 0-35100901.jpg", "CRGH REMO.jpg", "UNIT 3D-W-SS-SPG6M.jpg"];
+    const extRank = name => {
+      const m = String(name || '').toLowerCase().match(/\.([^.]+)$/);
+      if (!m) return 0;
+      return m[1] === 'jpg' || m[1] === 'jpeg' ? 3 : m[1] === 'png' ? 2 : m[1] === 'webp' ? 1 : 0;
+    };
+    const extOfMime = (mime, name) => {
+      if (mime === 'image/png') return 'png';
+      if (mime === 'image/webp') return 'webp';
+      if (mime === 'image/jpeg') return 'jpg';
+      const m = String(name || '').toLowerCase().match(/\.([^.]+)$/);
+      return m ? m[1] : 'jpg';
+    };
+
+    // imgMap: normKey -> record, imgCompact: compactKey -> record, imgSorted: uzunluğa göre sıralı liste
+    let imgMap = new Map(), imgCompact = new Map(), imgSorted = [], imgUrls = new Map();
+    function revokeAllImgUrls() { imgUrls.forEach(u => URL.revokeObjectURL(u)); imgUrls.clear() }
+    function findImgRec(itemOrCode) {
+      const code = typeof itemOrCode === 'string' ? itemOrCode : (itemOrCode && itemOrCode.code) || '';
+      const name = typeof itemOrCode === 'object' && itemOrCode ? (itemOrCode.name || '') : '';
+      const k = normKey(code);
+      if (k && imgMap.has(k)) return imgMap.get(k);
+      const ck = compactKey(code);
+      if (ck && imgCompact.has(ck)) return imgCompact.get(ck);
+      if (!name || !imgSorted.length) return null;
+      const nk = normKey(name), padded = ' ' + nk + ' ', toks = nk.split(' ');
+      for (const rec of imgSorted) {
+        const ik = rec.key;
+        if (ik.length < 4) continue;
+        if (padded.includes(' ' + ik + ' ')) return rec;
+        if (/^\d{4,}$/.test(ik) && toks.some(t => t.includes(ik))) return rec;
+        if (/^[a-z0-9]{4,}$/.test(ik) && /\d/.test(ik) && toks.some(t => t.startsWith(ik))) return rec;
+      }
+      return null;
+    }
+    function getThumbUrl(rec) {
+      if (!rec) return '';
+      if (rec.blob) {
+        if (!imgUrls.has(rec.key)) imgUrls.set(rec.key, URL.createObjectURL(rec.blob));
+        return imgUrls.get(rec.key);
+      }
+      return rec.url || '';
+    }
+    async function discoverImagesFolder() {
+      const names = new Set(FOLDER_IMAGES);
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        try {
+          const r = await fetch('images/', { cache: 'no-store' });
+          if (r.ok) {
+            const html = await r.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            doc.querySelectorAll('a[href]').forEach(a => {
+              let href = a.getAttribute('href') || '';
+              href = decodeURIComponent(href.split('?')[0].split('#')[0]);
+              const base = href.replace(/\/+$/, '').split('/').pop();
+              if (base && /\.(jpe?g|png|webp)$/i.test(base)) names.add(base);
+            });
+          }
+        } catch (_) { }
+      }
+      return [...names];
+    }
+    async function reloadImages() {
+      revokeAllImgUrls(); IMMISS.clear(); IMURL.clear();
+      imgMap.clear(); imgCompact.clear(); imgSorted = [];
+      const reg = (rec, force) => {
+        const prev = imgMap.get(rec.key);
+        if (!prev || force || (!prev.blob && (rec.blob || (rec.rank || 0) > (prev.rank || 0)))) {
+          imgMap.set(rec.key, rec);
+          if (rec.compact) imgCompact.set(rec.compact, rec);
+        }
+      };
+      const regList = (names) => {
+        names.forEach(name => {
+          const k = normKey(name); if (!k) return;
+          reg({ key: k, compact: compactKey(name), name, url: 'images/' + encodeURIComponent(name), rank: extRank(name) }, false);
+        });
+        imgSorted = [...imgMap.values()].sort((a, b) => b.key.length - a.key.length);
+        updateImgStats();
+      };
+      regList(FOLDER_IMAGES);
+      try {
+        const fNames = await discoverImagesFolder();
+        regList(fNames);
+      } catch (_) { }
+      SRV_IMGS.forEach(m => reg({ key: m.key, compact: m.compact, name: m.name, rank: m.rank, url: '/api/img/' + encodeURIComponent(m.key) }, false));
+      try {
+        const list = await idbAllImages();
+        list.forEach(rec => {
+          const ck = rec.compact || compactKey(rec.key);
+          reg({ ...rec, compact: ck }, true);
+        });
+      } catch (_) { }
+      imgSorted = [...imgMap.values()].sort((a, b) => b.key.length - a.key.length);
+      updateImgStats();
+    }
+    function updateImgStats() {
+      const st = $('#ist'); if (!st) return;
+      const totalImgs = imgMap.size;
+      if (!totalImgs) { st.textContent = 'Kayıtlı görsel yok. images klasörünü seçerek yükleyebilirsiniz.'; return }
+      const folderCnt = [...imgMap.values()].filter(r => r.url && !r.blob).length;
+      const idbCnt = totalImgs - folderCnt;
+      const matched = items.filter(i => findImgRec(i)).length;
+      st.textContent = (items.length
+        ? totalImgs + ' görsel hazır (' + folderCnt + ' images klasörü, ' + idbCnt + ' bellek) · Katalog eşleşmesi: ' + matched + ' / ' + items.length + ' ürün.'
+        : totalImgs + ' görsel hazır.');
+    }
+
+    const fk = () => 'fav:' + (me || '');
+    function favs() { try { return JSON.parse(localStorage.getItem(fk()) || '[]') } catch (e) { return [] } }
+    function tog(c) { let f = favs(); f = f.includes(c) ? f.filter(x => x !== c) : [...f, c]; try { localStorage.setItem(fk(), JSON.stringify(f)) } catch (e) { } render() }
+    const fm = (n, c) => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n) + ' ' + c;
+    const prs = i => [i.eur > 0 && fm(i.eur, '€'), i.usd > 0 && fm(i.usd, '$'), i.tl > 0 && fm(i.tl, '₺')].filter(Boolean);
+    const shareText = i => { const p = prs(i).join(' / '); return i.name + ' (' + i.code + ')' + (p ? ' ' + p + ' KDV Hariçtir.' : '') };
+    const byP = (a, b) => ((b.tl > 0) - (a.tl > 0)) || (b.tl - a.tl) || ((b.eur > 0) - (a.eur > 0)) || (b.eur - a.eur) || ((b.usd || 0) - (a.usd || 0));
+
+    let qt = false, am = false, isAd = false, qmsg = null, rate = null;
+    const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e };
+    const today = () => new Date().toLocaleDateString('tr-TR');
+    const ck = () => 'cart:' + (me || ''), qk = () => 'qf:' + (me || '');
+    function cart() { try { return JSON.parse(localStorage.getItem(ck()) || '[]') } catch (e) { return [] } }
+    function saveCart(c) { try { localStorage.setItem(ck(), JSON.stringify(c)) } catch (e) { } cnt() }
+    function add(code) { const c = cart(), x = c.find(y => y.c === code); if (x) x.n++; else c.push({ c: code, n: 1 }); saveCart(c); const it = items.find(y => y.code === code); if (it) loadIm([{ i: it }]) }
+    function setQ(code, n) { let c = cart(); if (n <= 0) c = c.filter(x => x.c !== code); else { const x = c.find(y => y.c === code); if (x) x.n = n } saveCart(c); render() }
+    const R = v => Math.round(v * 100) / 100;
+    const kv = (a, b, bold) => { const e = h('div', 'kv'); e.append(h('span', null, a), h(bold ? 'b' : 'span', bold ? 'pr' : null, b)); return e };
+    function setD(code, v) {
+      let d = Math.round((parseFloat(String(v).replace(',', '.')) || 0) * 100) / 100; d = Math.min(Math.max(d, 0), 20);
+      const c = cart(), x = c.find(y => y.c === code); if (x) x.d = d; saveCart(c); render();
+    }
+    const rt = n => n > 0 ? Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) : '-';
+    const R4 = v => Math.round(v * 10000) / 10000;
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+    let rateFetching = false;
+    async function fetchDailyRates() {
+      if (rateFetching) return rate;
+      rateFetching = true;
+      const getJson = async (url) => {
+        const ac = new AbortController();
+        const tm = setTimeout(() => ac.abort(), 6000);
+        try {
+          const res = await fetch(url, { signal: ac.signal, cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } finally { clearTimeout(tm); }
+      };
+      const sources = [
+        async () => {
+          const d = await getJson('https://open.er-api.com/v6/latest/TRY');
+          if (!d || !d.rates || !(d.rates.EUR > 0) || !(d.rates.USD > 0)) throw new Error('bad');
+          return { eur: R4(1 / d.rates.EUR), usd: R4(1 / d.rates.USD) };
+        },
+        async () => {
+          const d = await getJson('https://api.frankfurter.dev/v1/latest?base=TRY&symbols=EUR,USD');
+          if (!d || !d.rates || !(d.rates.EUR > 0) || !(d.rates.USD > 0)) throw new Error('bad');
+          return { eur: R4(1 / d.rates.EUR), usd: R4(1 / d.rates.USD) };
+        },
+        async () => {
+          const d = await getJson('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/try.json');
+          if (!d || !d.try || !(d.try.eur > 0) || !(d.try.usd > 0)) throw new Error('bad');
+          return { eur: R4(1 / d.try.eur), usd: R4(1 / d.try.usd) };
+        }
+      ];
+      try {
+        for (const fn of sources) {
+          try {
+            const got = await fn();
+            if (got && got.eur > 0 && got.usd > 0) {
+              const d = new Date();
+              const r = { eur: got.eur, usd: got.usd, src: 'günlük kur', day: todayISO(), ts: d.toLocaleDateString('tr-TR') + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) };
+              rate = r;
+              writeJ(K_RATE, r);
+              if ($('#re')) $('#re').value = r.eur;
+              if ($('#ru')) $('#ru').value = r.usd;
+              if (qt) render();
+              return r;
+            }
+          } catch (_) { }
+        }
+        return null;
+      } finally { rateFetching = false; }
+    }
+    const fm0 = (n, c) => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' ' + c;
+    function tlU(i) { if (i.tl > 0) return i.tl; if (i.usd > 0) return R(i.usd * (rate.usd || rate.eur)); return R(i.eur * rate.eur) }
+    const upL = i => rate && !(i.tl > 0) ? [...prs(i), '≈ ' + fm(tlU(i), '₺')] : prs(i);
+    const tpL = (i, k) => rate ? [i.eur > 0 && fm(R(i.eur * k), '€'), i.usd > 0 && fm(R(i.usd * k), '$'), fm(R(tlU(i) * k), '₺')].filter(Boolean) : prs({ eur: R(i.eur * k), usd: R((i.usd || 0) * k), tl: R(i.tl * k) });
+    function calcT(c, f) {
+      const ln = x => R(tlU(x.i) * x.n * (1 - (x.d || 0) / 100));
+      const sub = R(c.reduce((a, x) => a + ln(x), 0)), lst = R(c.reduce((a, x) => a + R(tlU(x.i) * x.n), 0));
+      const ds = Math.min(Math.max(Number(f.dt) || 0, 0), sub), gt = R(sub - ds), kdv = R(gt * 0.2);
+      return [{ s: '₺', lst, idt: R(lst - sub), sub, ds, gt, kdv, tot: R(gt + kdv), dk: 'dt' }];
+    }
+    function calc(c, f) {
+      if (rate) return calcT(c, f);
+      const o = [];
+      [['€', 'eur', 'de'], ['$', 'usd', 'du'], ['₺', 'tl', 'dt']].forEach(([s, k, dk]) => {
+        const sub = R(c.reduce((a, x) => a + R((x.i[k] || 0) * x.n * (1 - (x.d || 0) / 100)), 0)), lst = R(c.reduce((a, x) => a + R((x.i[k] || 0) * x.n), 0));
+        if (sub <= 0) return;
+        const ds = Math.min(Math.max(Number(f[dk]) || 0, 0), sub), gt = R(sub - ds), kdv = R(gt * 0.2);
+        o.push({ s, lst, idt: R(lst - sub), sub, ds, gt, kdv, tot: R(gt + kdv), dk });
+      });
+      return o;
+    }
+    function cnt() { $('#tq').textContent = 'Teklif (' + cart().reduce((s, x) => s + x.n, 0) + ')' }
+    function qf() { try { return JSON.parse(localStorage.getItem(qk()) || '{}') } catch (e) { return {} } }
+    function sq(p) { try { localStorage.setItem(qk(), JSON.stringify({ ...qf(), ...p })) } catch (e) { } }
+    $('#am').onclick = () => { qt = false; am = true; render(); scrollTo(0, 0) };
+    $('#ab').onclick = () => { am = false; render() };
+    $('#tq').onclick = () => { qt = true; am = false; render(); scrollTo(0, 0) };
+
+    function toast(msg) {
+      const t = document.createElement('div'); t.setAttribute('role', 'alert');
+      t.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90%;background:#1b1f24;color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;z-index:99999;text-align:center';
+      t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 4500);
+    }
+    async function saveFile(name, b) {
+      try {
+        const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+        if (dl) { await dl.save({ filename: name, data: b }); return }
+      } catch (e) { if (e && e.code === 'declined') return }
+      triggerDownload(name, b);
+    }
+    function triggerDownload(name, blobObj) {
+      const u = URL.createObjectURL(blobObj);
+      const a = document.createElement('a');
+      a.href = u; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 4000);
+    }
+
+    function renderQuote() {
+      const q = $('#quote'); q.replaceChildren();
+      const c = cart().map(x => ({ i: items.find(y => y.code === x.c), n: x.n, d: x.d || 0 })).filter(x => x.i);
+      loadIm(c);
+      const bar = h('div', 'bar'), bk = h('button', 'g', '← Geri'); bk.onclick = () => { qt = false; render(); scrollTo(0, 0) };
+      bar.append(bk, h('h2', null, 'Fiyat Teklifi')); q.append(bar);
+      const f = qf(), fo = h('div', 'fm'), fi = h('input', 't'), ti = h('input', 't');
+      fi.placeholder = 'Firma adı'; fi.value = f.f || ''; fi.oninput = () => sq({ f: fi.value });
+      ti.placeholder = 'Telefon'; ti.type = 'tel'; ti.value = f.t || ''; ti.oninput = () => sq({ t: ti.value });
+      const rateRow = h('div', 'act');
+      rateRow.append(h('span', 'cd', rate ? '€ Kuru: ' + rt(rate.eur) + ' · $ Kuru: ' + rt(rate.usd) + ' (' + rate.src + ', ' + rate.ts + ')' : 'Günlük döviz kuru henüz alınamadı.'));
+      const rfBtn = h('button', 'g', rate ? 'Kuru yenile' : 'Günlük kuru çek');
+      rfBtn.style.padding = '6px 10px'; rfBtn.style.fontSize = '13px';
+      rfBtn.onclick = async () => { rfBtn.disabled = true; rfBtn.textContent = 'Alınıyor…'; const got = await fetchDailyRates(); if (!got) { rfBtn.disabled = false; rfBtn.textContent = 'Günlük kuru çek'; if (qmsg) qmsg.textContent = 'Günlük kur alınamadı, Yönetimden elle girebilirsiniz.' } };
+      rateRow.append(rfBtn);
+      fo.style.marginBottom = '14px'; fo.append(h('div', 'cd', 'Teklifi oluşturan: ' + (((users || []).find(z => z.u === me) || {}).n || me)), fi, ti, h('div', 'cd', 'Teklif tarihi: ' + today()), rateRow); q.append(fo);
+      if (!c.length) { q.append(h('p', 'cd', 'Teklife ürün eklenmedi. Listeden "Ekle" butonuna basın.')); return }
+      c.forEach(({ i, n, d }) => {
+        const r = h('div', 'row'), inf = h('div', 'info'), st = h('div', 'act');
+        inf.append(h('div', 'nm', i.name), h('div', 'cd', i.code + ' · Birim: ' + upL(i).join(' / ')));
+        const mi = h('button', 'g', '−'), pl = h('button', 'g', '+'), rm = h('button', 'g', '✕');
+        mi.onclick = () => setQ(i.code, n - 1); pl.onclick = () => setQ(i.code, n + 1); rm.onclick = () => setQ(i.code, 0);
+        st.append(mi, h('b', null, String(n)), pl, rm);
+        const dg = h('div', 'act'), di = h('input', 't'); di.type = 'number'; di.min = 0; di.max = 20; di.step = 'any'; di.inputMode = 'decimal'; di.placeholder = '0'; di.value = d || ''; di.style.width = '80px'; di.onchange = () => setD(i.code, di.value);
+        dg.append(h('span', 'cd', 'İsk. % (maks. 20)'), di);
+        const k = n * (1 - d / 100), p = h('div', 'pr'); p.replaceChildren(...tpL(i, k).map(t => h('div', null, t)));
+        r.append(inf, st, dg, p); q.append(r);
+      });
+      const ad = c.reduce((s, r) => s + r.n, 0), sm = h('div', 'box');
+      sm.append(h('b', null, c.length + ' kalem / ' + ad + ' adet'));
+      calc(c, f).forEach(t => {
+        sm.append(kv('Ara Toplam (' + t.s + ')', fm(t.lst, t.s)), kv('İskonto Tutarı (' + t.s + ')', '-' + fm(t.idt, t.s)));
+        const ki = h('input', 't'); ki.type = 'number'; ki.min = 0; ki.step = 'any'; ki.inputMode = 'decimal'; ki.placeholder = '0'; ki.value = t.ds || ''; ki.style.width = '150px'; ki.style.textAlign = 'right';
+        ki.onchange = () => { sq({ [t.dk]: Math.max(parseFloat(String(ki.value).replace(',', '.')) || 0, 0) }); render() };
+        const kr = kv('Özel İskonto Tutarı (' + t.s + ')', ''); kr.lastChild.replaceWith(ki); sm.append(kr);
+        sm.append(kv('KDV Hariç Toplam', fm(t.gt, t.s)), kv('KDV Toplamı (%20)', fm(t.kdv, t.s)), kv('GENEL TOPLAM (' + t.s + ')', fm(t.tot, t.s), 1));
+      });
+      const gp = h('button', null, 'PDF oluştur / paylaş'), cl = h('button', 'g', 'Sepeti temizle'), bb = h('div', 'act');
+      qmsg = h('div', 'er'); gp.onclick = () => sharePdf(c, qf()); cl.onclick = () => { saveCart([]); render() };
+      bb.append(gp, cl); q.append(sm, bb, qmsg);
+    }
+
+    let logoBmp = null;
+    async function loadLogo() {
+      logoBmp = null;
+      try {
+        const rec = await idbGetMeta('logo');
+        if (rec && rec.blob) {
+          logoBmp = await createImageBitmap(rec.blob);
+          $('#lstg').textContent = 'Logo yüklü: ' + (rec.name || 'logo');
+        } else {
+          $('#lstg').textContent = 'Logo yüklenmedi (PDF logosuz oluşturulacak).';
+        }
+      } catch (_) { }
+    }
+
+    const IM = {}, IMMISS = new Set();
+    let useIm = true;
+    const IMG_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'PNG'];
+    function imgNames(code) {
+      const c0 = String(code || '').trim(); if (!c0) return [];
+      return [...new Set([c0, c0.replace(/[\/\\]+/g, '-'), c0.replace(/[\/\\\s]+/g, '_'), c0.replace(/[\/\\\s]+/g, '-'), c0.replace(/[\/\\\s]+/g, '')])];
+    }
+    async function fetchImgBlob(url) {
+      try {
+        const r = await fetch(url, { cache: 'force-cache' });
+        if (r.ok) { const b = await r.blob(); if (b && b.size && /^image\//.test(b.type || 'image/')) return b }
+      } catch (_) { }
+      return null;
+    }
+    function loadImgEl(url) { return new Promise(res => { const m = new Image(); m.onload = () => res(m); m.onerror = () => res(null); m.src = url }) }
+    // stok koduna göre images/ klasöründe görsel URL'si bul (sonuç önbelleğe alınır; bulunamazsa '')
+    const IMURL = new Map(), IMPEND = new Map();
+    function probeImgUrl(code) {
+      if (IMURL.has(code)) return Promise.resolve(IMURL.get(code));
+      if (IMPEND.has(code)) return IMPEND.get(code);
+      const pr = (async () => {
+        let found = '';
+        outer: for (const n of imgNames(code)) for (const e of IMG_EXTS) {
+          const u = 'images/' + encodeURIComponent(n + '.' + e);
+          if (await loadImgEl(u)) { found = u; break outer }
+        }
+        IMURL.set(code, found); IMPEND.delete(code); return found;
+      })();
+      IMPEND.set(code, pr); return pr;
+    }
+    // liste satırı: görünür olunca küçük resmi ara
+    let thumbIO = null; const thumbJobs = new WeakMap();
+    function lazyThumb(i, th, dot) {
+      const run = async () => {
+        const u = await probeImgUrl(i.code);
+        if (u) { th.src = u; th.style.display = ''; if (dot) { dot.classList.add('has'); dot.title = 'Ürün görseli mevcut' } }
+      };
+      if (!('IntersectionObserver' in window)) { run(); return }
+      if (!thumbIO) thumbIO = new IntersectionObserver(es => es.forEach(en => {
+        if (!en.isIntersecting) return;
+        thumbIO.unobserve(en.target); const j = thumbJobs.get(en.target); if (j) j();
+      }), { rootMargin: '300px' });
+      thumbJobs.set(th, run); thumbIO.observe(th);
+    }
+    async function loadIm(c) {
+      await Promise.all(c.map(async ({ i }) => {
+        if (IM[i.code] || IMMISS.has(i.code)) return;
+        try {
+          let b = null;
+          const rec = findImgRec(i);
+          if (rec) b = rec.blob || (rec.url ? await fetchImgBlob(rec.url) : null);
+          // images/ klasöründe stok koduna göre doğrudan ara (klasör listesi gerekmez)
+          if (!b) {
+            const u = await probeImgUrl(i.code);
+            if (u) {
+              b = await fetchImgBlob(u);
+              if (!b && location.protocol === 'file:') { const m = await loadImgEl(u); if (m) IM[i.code] = await createImageBitmap(m) }
+            }
+          }
+          if (b && !IM[i.code]) IM[i.code] = await createImageBitmap(b);
+        } catch (_) { }
+        if (!IM[i.code]) IMMISS.add(i.code);
+      }));
+    }
+
+    function pages(c, f) {
+      const W = 1240, H = 1754, M = 70, TH = 76, out = []; let x, y;
+      const np = () => {
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H; x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); out.push(cv);
+        if (logoBmp) x.drawImage(logoBmp, W - M - 200, M - 20, 200, 200 * logoBmp.height / logoBmp.width);
+        y = out.length > 1 ? M + 90 : M;
+      };
+      const F = (s, b) => { x.font = (b ? 'bold ' : '') + s + 'px system-ui,Arial,sans-serif' };
+      const wr = (t, w) => { const L = []; let l = ''; t.split(' ').forEach(wd => { const s = l ? l + ' ' + wd : wd; if (x.measureText(s).width > w && l) { L.push(l); l = wd } else l = s }); L.push(l); return L };
+      const th = () => { x.fillStyle = '#c8102e'; x.fillRect(M, y, W - 2 * M, 42); x.fillStyle = '#fff'; F(19, 1); x.textAlign = 'left'; x.fillText('Ürün', M + 100, y + 28); x.textAlign = 'center'; x.fillText('Adet', 690, y + 28); x.fillText('İsk.', 940, y + 28); x.textAlign = 'right'; x.fillText('Birim fiyat', 880, y + 28); x.textAlign = 'right'; x.fillText('Tutar', W - M - 14, y + 28); y += 50 };
+      np(); x.textAlign = 'left'; x.fillStyle = '#c8102e'; F(44, 1); x.fillText('FİYAT TEKLİFİ', M, y + 44); y += 80;
+      x.fillStyle = '#1b1f24'; F(24); x.fillText('Firma: ' + (f.f || '-'), M, y + 24); x.fillText('Telefon: ' + (f.t || '-'), M, y + 58);
+      x.textAlign = 'right'; x.fillStyle = '#6b7480'; F(17); x.fillText('Teklif tarihi: ' + today(), W - M, 152); if (rate) x.fillText('€ Kuru: ' + rt(rate.eur) + '   $ Kuru: ' + rt(rate.usd), W - M, 176); x.textAlign = 'left';
+      const U = (users || []).find(z => z.u === me) || {}; x.fillStyle = '#6b7480'; F(18, 1); x.fillText('Teklifi Oluşturan', M, y + 92); x.fillStyle = '#1b1f24'; F(24); x.fillText(U.n || U.u || '-', M, y + 122); y += 155;
+      th();
+      c.forEach(({ i, n, d }) => {
+        F(21); const k = n * (1 - d / 100), nl = wr(i.name, 470).slice(0, 3), up = upL(i), tp = tpL(i, k), im = useIm ? IM[i.code] : null;
+        const rh = Math.max(nl.length * 27 + 30, Math.max(up.length, tp.length) * 27 + 14, im ? TH + 14 : 0);
+        if (y + rh > H - 120) { np(); th() }
+        if (im) { const r = Math.min(TH / im.width, TH / im.height), w = im.width * r, h = im.height * r; x.drawImage(im, M + 8 + (TH - w) / 2, y + 7 + (TH - h) / 2, w, h) }
+        x.fillStyle = '#1b1f24'; x.textAlign = 'left'; F(21); nl.forEach((t, j) => x.fillText(t, M + 100, y + 26 + j * 27));
+        F(16); x.fillStyle = '#6b7480'; x.fillText(i.code, M + 100, y + 26 + nl.length * 27);
+        x.fillStyle = '#1b1f24'; F(21); x.textAlign = 'center'; x.fillText(String(n), 690, y + 26); x.fillText(d ? '%' + d : '-', 940, y + 26);
+        x.textAlign = 'right'; up.forEach((t, j) => x.fillText(t, 880, y + 26 + j * 27)); F(21, 1); tp.forEach((t, j) => x.fillText(t, W - M - 14, y + 26 + j * 27));
+        y += rh; x.fillStyle = '#e3e6ea'; x.fillRect(M, y, W - 2 * M, 2); y += 4;
+      });
+      const ad = c.reduce((s, r) => s + r.n, 0), cs = calc(c, f);
+      if (y + 50 + cs.length * 270 > H - 90) np();
+      y += 24; x.textAlign = 'right'; x.fillStyle = '#1b1f24'; F(18, 1); x.fillText(c.length + ' kalem / ' + ad + ' adet', W - M, y + 22); y += 40;
+      cs.forEach(t => {
+        [['Ara Toplam', t.lst], ['İskonto Tutarı', '-' + fm0(t.idt, t.s)], t.ds > 0 ? ['Özel İskonto Tutarı', '-' + fm0(t.ds, t.s)] : null, ['KDV Hariç Toplam', t.gt], ['KDV Toplamı %20', t.kdv], ['GENEL TOPLAM', t.tot, 1]].filter(Boolean).forEach(([a, b, bd]) => {
+          const v = typeof b === 'string' ? b : fm0(b, t.s);
+          x.fillStyle = bd ? '#c8102e' : '#1b1f24'; F(bd ? 22 : 17, bd); x.textAlign = 'left'; x.fillText(a + ' (' + t.s + ')', 760, y + 30); x.textAlign = 'right'; x.fillText(v, W - M, y + 30); y += bd ? 38 : 30;
+        }); y += 16;
+      });
+      out.forEach((cv, k) => { const g = cv.getContext('2d'); g.font = '18px system-ui,Arial,sans-serif'; g.fillStyle = '#6b7480'; g.textAlign = 'center'; g.fillText('Sayfa ' + (k + 1) + ' / ' + out.length, W / 2, H - 36) });
+      return out;
+    }
+
+    async function sharePdf(c, f) {
+      const J = window.jspdf && window.jspdf.jsPDF;
+      if (!J) { qmsg.textContent = 'PDF kütüphanesi yüklenemedi (internet bağlantısı gerekli).'; return }
+      qmsg.textContent = '';
+      if (!rate && c.some(r => r.i.eur > 0 || r.i.usd > 0)) {
+        qmsg.textContent = 'Günlük döviz kuru alınıyor…';
+        await fetchDailyRates();
+        qmsg.textContent = '';
+        if (!rate) { qmsg.textContent = 'Günlük kur alınamadı; Yönetimden kur girin veya interneti kontrol edin.'; return }
+      }
+      await loadIm(c);
+      const mk = () => { const d = new J({ unit: 'mm', format: 'a4' }); pages(c, f).forEach((cv, k) => { if (k) d.addPage(); d.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297) }); return d };
+      let d;
+      try { d = mk() }
+      catch (e) {
+        if (e && e.name === 'SecurityError') {
+          useIm = false; try { d = mk() } finally { useIm = true }
+          qmsg.textContent = 'Görseller PDF\'e eklenemedi: sayfa dosya (file://) olarak açılmış. Görseller için sayfayı bir web sunucusu/hosting üzerinden açın.';
+        } else throw e;
+      }
+      const b = d.output('blob'), fn = 'Fiyat-Teklifi' + (f.f ? '-' + f.f.replace(/[^\w-]+/g, '_') : '') + '.pdf', file = new File([b], fn, { type: 'application/pdf' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Fiyat Teklifi' }); return } }
+      catch (e) { if (e && e.name === 'AbortError') return }
+      saveFile(fn, b);
+    }
+
+    let sa = '', sb = null, fv = false;
+    const tr = (x, y) => x.localeCompare(y, 'tr');
+    function go(a, b, f) { sa = a; sb = b; fv = !!f; render(); scrollTo(0, 0) }
+    function head(t, back) {
+      const hdr = document.createElement('div'); hdr.className = 'bar';
+      const b = document.createElement('button'); b.className = 'g'; b.textContent = '← Geri'; b.onclick = back;
+      const e = document.createElement('h2'); e.textContent = t; hdr.append(b, e); $('#nav').append(hdr);
+    }
+    function tiles(arr) {
+      const g = $('#grid');
+      arr.forEach(([t, n, fn]) => {
+        const b = document.createElement('button'); b.className = 'tile';
+        const s = document.createElement('b'); s.textContent = t;
+        const m = document.createElement('small'); m.textContent = n + ' ürün';
+        b.append(s, m); b.onclick = fn; g.append(b);
+      });
+    }
+    function scope(q) {
+      $('#nav').replaceChildren(); $('#grid').replaceChildren();
+      if (q) return items;
+      if (fv) { head('★ Favorilerim', () => go('', null)); const f = favs(); return items.filter(i => f.includes(i.code)) }
+      if (!sa) {
+        const A = [...new Set(items.map(i => i.ara || 'Diğer'))].sort(tr);
+        tiles([['★ Favorilerim', favs().length, () => go('', null, true)], ...A.map(a => [a, items.filter(i => (i.ara || 'Diğer') === a).length, () => go(a, null)])]);
+        return null;
+      }
+      const inA = items.filter(i => (i.ara || 'Diğer') === sa), alts = [...new Set(inA.map(i => i.alt).filter(Boolean))].sort(tr);
+      if (sb === null && alts.length) {
+        head(sa, () => go('', null));
+        const no = inA.filter(i => !i.alt).length;
+        tiles([['Tümü', inA.length, () => go(sa, 'ALL')], ...alts.map(a => [a, inA.filter(i => i.alt === a).length, () => go(sa, a)]), ...(no ? [['Diğer', no, () => go(sa, '_o')]] : [])]);
+        return null;
+      }
+      head(sb && sb !== 'ALL' ? sa + ' › ' + (sb === '_o' ? 'Diğer' : sb) : sa, () => alts.length ? go(sa, null) : go('', null));
+      return inA.filter(i => sb === null || sb === 'ALL' || (sb === '_o' ? !i.alt : i.alt === sb));
+    }
+    function render() {
+      if (qt && !canQuote()) qt = false;
+      $('#lst').hidden = qt || am; $('#quote').hidden = !qt; $('#admin').hidden = !(am && isAd); cnt();
+      if (qt) { renderQuote(); return }
+      if (am && isAd) { renderUsers(); updateImgStats(); return }
+      const q = $('#q').value.trim().toLocaleLowerCase('tr'), box = $('#list'), base = scope(q);
+      box.replaceChildren();
+      const f = favs();
+      const vis = (base || []).filter(i => (i.name + ' ' + i.code).toLocaleLowerCase('tr').includes(q));
+      const top = f.map(c => vis.find(i => i.code === c)).filter(Boolean);
+      [...top, ...vis.filter(i => !f.includes(i.code)).sort(byP)].forEach(i => {
+        const isf = f.includes(i.code);
+        const r = document.createElement('div'); r.className = 'row' + (isf ? ' fav' : '');
+        const rec = findImgRec(i);
+        const dot = document.createElement('span'); const hasImg = !!(rec || IMURL.get(i.code)); dot.className = 'dot' + (hasImg ? ' has' : '');
+        dot.title = hasImg ? 'Ürün görseli mevcut' : 'Ürün görseli yok';
+        dot.setAttribute('aria-label', dot.title);
+        const s = document.createElement('button'); s.className = 'fv'; s.textContent = isf ? '★' : '☆';
+        s.title = isf ? 'Favorilerden çıkar' : 'Favorilere ekle'; s.onclick = () => tog(i.code);
+        const th = document.createElement('img'); th.className = 'thumb'; th.alt = i.name;
+        const known = rec ? getThumbUrl(rec) : IMURL.get(i.code);
+        if (known) {
+          th.loading = 'lazy'; th.src = known;
+          th.onerror = () => { th.onerror = null; th.style.display = 'none'; IMURL.delete(i.code); lazyThumb(i, th, dot) };
+        } else if (known === undefined) { th.style.display = 'none'; lazyThumb(i, th, dot) }
+        else th.style.display = 'none';
+        const inf = document.createElement('div'); inf.className = 'info';
+        const n = document.createElement('div'); n.className = 'nm'; n.textContent = i.name;
+        const c = document.createElement('div'); c.className = 'cd'; c.textContent = [i.code, i.alt || i.ara].filter(Boolean).join(' · ');
+        inf.append(n, c);
+        const p = document.createElement('div'); p.className = 'pr'; p.replaceChildren(...prs(i).map(t => { const d = document.createElement('div'); d.textContent = t; return d }));
+        const b = document.createElement('button'); b.textContent = 'Paylaş'; b.onclick = () => share(i);
+        const a = document.createElement('button'); a.textContent = 'Ekle'; a.className = 'g';
+        a.onclick = () => { add(i.code); a.textContent = 'Eklendi ✓'; setTimeout(() => { a.textContent = 'Ekle' }, 1200) };
+        const w = document.createElement('div'); w.className = 'act'; w.append(b); if (canQuote()) w.append(a);
+        r.append(dot, s, th, inf, p, w); box.append(r);
+      });
+    }
+    $('#q').oninput = render;
+
+    function wrap(ctx, text, x, y, w, lh) {
+      let line = '', ys = y;
+      text.split(' ').forEach(wd => {
+        const t = line ? line + ' ' + wd : wd;
+        if (ctx.measureText(t).width > w && line) { ctx.fillText(line, x, ys); line = wd; ys += lh } else line = t;
+      });
+      ctx.fillText(line, x, ys); return ys;
+    }
+
+    const dlg = $('#modal');
+    function closeModal() {
+      if (dlg.open) dlg.close();
+      if (modalUrl) { URL.revokeObjectURL(modalUrl); modalUrl = null }
+    }
+    async function done(i, b, origExt) {
+      blob = b;
+      shareMeta = { title: i.name, text: shareText(i) };
+      const ext = origExt || extOfMime(b.type, '');
+      fname = i.code.replace(/[^\w.-]+/g, '_') + '.' + ext;
+      if (modalUrl) URL.revokeObjectURL(modalUrl);
+      modalUrl = URL.createObjectURL(b);
+      $('#img').src = modalUrl;
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      else dlg.setAttribute('open', '');
+    }
+    // Ürün görselinin altına fiyat ve "KDV Hariçtir." yazıp tek JPEG olarak paylaşır; olmazsa false döner
+    async function shareWithPrice(i, src) {
+      try {
+        const ps = prs(i); if (!ps.length) return false;
+        let bmp;
+        if (src instanceof Blob) bmp = await createImageBitmap(src);
+        else {
+          const b = await fetchImgBlob(src);
+          if (b) bmp = await createImageBitmap(b);
+          else { bmp = await loadImgEl(src); if (!bmp) return false }
+        }
+        const iw = bmp.width || bmp.naturalWidth, ih = bmp.height || bmp.naturalHeight; if (!iw || !ih) return false;
+        const W = 1080, BOX = 960, y0 = BOX + 20, NF = 'bold 46px system-ui,Arial,sans-serif';
+        const mx = document.createElement('canvas').getContext('2d'); mx.font = NF;
+        let nl = [], ln = '';
+        String(i.name || '').split(' ').forEach(wd => { const t = ln ? ln + ' ' + wd : wd; if (mx.measureText(t).width > W - 120 && ln) { nl.push(ln); ln = wd } else ln = t });
+        if (ln) nl.push(ln);
+        if (nl.length > 3) { nl = nl.slice(0, 3); nl[2] = nl[2].replace(/\s*\S*$/, '') + '…' }
+        const nameY = y0 + 50, lastName = nameY + (nl.length - 1) * 56, p0 = lastName + 100, lastP = p0 + (ps.length - 1) * 90, kdv = lastP + 66, H = kdv + 56;
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+        const r = Math.min(W / iw, BOX / ih), w = iw * r, h = ih * r;
+        x.drawImage(bmp, (W - w) / 2, (BOX - h) / 2, w, h);
+        x.textAlign = 'center'; x.fillStyle = '#1b1f24'; x.font = NF;
+        nl.forEach((t, k) => x.fillText(t, W / 2, nameY + k * 56));
+        x.fillStyle = '#c8102e'; x.font = 'bold 72px system-ui,Arial,sans-serif';
+        ps.forEach((t, k) => x.fillText(t, W / 2, p0 + k * 90));
+        x.fillStyle = '#6b7480'; x.font = '38px system-ui,Arial,sans-serif'; x.fillText('KDV Hariçtir.', W / 2, kdv);
+        x.fillStyle = '#c8102e'; x.fillRect(0, H - 24, W, 24);
+        const out = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+        if (!out) return false;
+        done(i, out, 'jpg'); return true;
+      } catch (_) { return false }
+    }
+    async function share(i) {
+      shareMeta = { title: i.name, text: shareText(i) };
+      const rec = findImgRec(i);
+      if (rec && await shareWithPrice(i, rec.blob || rec.url)) return;
+      { const u = await probeImgUrl(i.code); if (u && await shareWithPrice(i, u)) return }
+      if (rec && rec.blob) { done(i, rec.blob, extOfMime(rec.blob.type, rec.name)); return }
+      if (rec && rec.url) {
+        try {
+          const r = await fetch(rec.url);
+          if (r.ok) { const b = await r.blob(); done(i, b, extOfMime(b.type, rec.name)); return }
+        } catch (_) { }
+        blob = null;
+        fname = rec.name || (i.code.replace(/[^\w.-]+/g, '_') + '.jpg');
+        if (modalUrl) { URL.revokeObjectURL(modalUrl); modalUrl = null }
+        $('#img').src = rec.url;
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+        else dlg.setAttribute('open', '');
+        return;
+      }
+      const probeUrl = 'images/' + encodeURIComponent(i.code.replace(/[\/\\]+/g, '-') + '.jpg');
+      const probe = new Image();
+      probe.onload = () => {
+        blob = null; fname = i.code.replace(/[\/\\]+/g, '-') + '.jpg';
+        if (modalUrl) { URL.revokeObjectURL(modalUrl); modalUrl = null }
+        $('#img').src = probeUrl;
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+        else dlg.setAttribute('open', '');
+      };
+      probe.onerror = () => card(i);
+      probe.src = probeUrl;
+    }
+    function card(i) {
+      const W = 1080, H = 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const x = cv.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#c8102e'; x.fillRect(0, 0, W, 24); x.fillRect(0, H - 24, W, 24);
+      x.textAlign = 'center'; x.fillStyle = '#1b1f24'; x.font = 'bold 64px system-ui,Arial,sans-serif';
+      const ye = wrap(x, i.name, W / 2, 330, W - 160, 80);
+      x.fillStyle = '#6b7480'; x.font = '36px system-ui,Arial,sans-serif'; x.fillText('Stok Kodu: ' + i.code, W / 2, ye + 90);
+      x.fillStyle = '#c8102e'; x.font = 'bold 100px system-ui,Arial,sans-serif';
+      const ps = prs(i); ps.forEach((t, k) => x.fillText(t, W / 2, H - 190 - (ps.length - 1 - k) * 130));
+      if (ps.length) { x.fillStyle = '#6b7480'; x.font = '40px system-ui,Arial,sans-serif'; x.fillText('KDV Hariçtir.', W / 2, H - 85) }
+      cv.toBlob(b => done(i, b, 'jpg'), 'image/jpeg', 0.92);
+    }
+    $('#cl').onclick = closeModal;
+    dlg.addEventListener('click', e => { if (e.target === dlg) closeModal() });
+    dlg.addEventListener('close', () => { if (modalUrl) { URL.revokeObjectURL(modalUrl); modalUrl = null } });
+    async function asJpegCanvas(b) {
+      const bmp = await createImageBitmap(b), cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+      const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(bmp, 0, 0); return cv;
+    }
+    $('#wa').onclick = () => {
+      const w = window.open('https://wa.me/?text=' + encodeURIComponent(shareMeta.text || ''), '_blank', 'noopener');
+      if (!w) toast('WhatsApp açılamadı; tarayıcının açılır pencere engelini kontrol edin.');
+    };
+    $('#sj').onclick = async () => {
+      if (!blob) return;
+      try {
+        let b = blob;
+        if (!/jpe?g/i.test(b.type || '')) { const cv = await asJpegCanvas(b); b = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)) }
+        await saveFile(fname.replace(/\.[^.]+$/, '') + '.jpg', b);
+      } catch (_) { toast('JPEG kaydedilemedi.') }
+    };
+    $('#sp').onclick = async () => {
+      if (!blob) return;
+      const J = window.jspdf && window.jspdf.jsPDF; if (!J) { toast('PDF bileşeni henüz yüklenmedi, birkaç saniye sonra tekrar deneyin.'); return }
+      try {
+        const cv = await asJpegCanvas(blob), d = new J({ unit: 'mm', format: 'a4' }), pw = 210, ph = 297, m = 10;
+        const r = Math.min((pw - 2 * m) / cv.width, (ph - 2 * m) / cv.height), w = cv.width * r, h = cv.height * r;
+        d.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (pw - w) / 2, m, w, h);
+        await saveFile(fname.replace(/\.[^.]+$/, '') + '.pdf', d.output('blob'));
+      } catch (_) { toast('PDF kaydedilemedi.') }
+    };
+    $('#sh').onclick = async () => {
+      if (blob) {
+        const f = new File([blob], fname, { type: blob.type || 'image/jpeg' });
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: shareMeta.title, text: shareMeta.text }); return }
+        } catch (e) { if (e && e.name === 'AbortError') return }
+      }
+      try {
+        if (navigator.share) { await navigator.share({ title: shareMeta.title || 'Ürün Görseli', text: shareMeta.text || fname }); return }
+      } catch (e) { if (e && e.name === 'AbortError') return }
+      { const t = document.createElement('div'); t.setAttribute('role', 'alert');
+        t.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90%;background:#1b1f24;color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;z-index:99999;text-align:center';
+        t.textContent = 'Bu tarayıcı doğrudan paylaşımı desteklemiyor. Görsele sağ tıklayıp kopyalayabilir veya mobil tarayıcıdan paylaşabilirsiniz.';
+        document.body.appendChild(t); setTimeout(() => t.remove(), 6000) }
+    };
+
+    // Excel yükleme (esnek sütun eşleşmesi)
+    const col = (row, names) => {
+      const keys = Object.keys(row);
+      for (const nm of names) {
+        if (row[nm] !== undefined) return row[nm];
+        const hit = keys.find(k => k.trim().toLocaleLowerCase('tr') === nm.toLocaleLowerCase('tr'));
+        if (hit) return row[hit];
+      }
+      return '';
+    };
+    $('#xl').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      if (!window.XLSX) { $('#st').textContent = 'Hata: Excel kütüphanesi yüklenemedi.'; return }
+      $('#st').textContent = 'Okunuyor…';
+      try {
+        const wb = XLSX.read(await f.arrayBuffer());
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        const n = v => Math.round((parseFloat(String(v || 0).replace(',', '.')) || 0) * 100) / 100;
+        const list = rows.map(r => {
+          const cur = String(col(r, ['Birimi_1', 'Döviz', 'Para Birimi']) || '').trim().toUpperCase();
+          const p1 = n(col(r, ['YURTİÇİ SATIŞ', 'YURTICI SATIS', 'Euro']));
+          const tl = n(col(r, ['YURTİÇİ SATIŞ_1', 'YURTICI SATIS_1', 'TL']));
+          return {
+            code: String(col(r, ['Stok Kodu', 'STOK KODU', 'Kod']) || '').trim(),
+            name: String(col(r, ['Stok Adı', 'STOK ADI', 'Ürün Adı']) || '').trim(),
+            ara: String(col(r, ['Ara Grubu', 'ARA GRUBU', 'Kategori']) || '').trim(),
+            alt: String(col(r, ['Alt Grubu', 'ALT GRUBU', 'Alt Kategori']) || '').trim(),
+            eur: cur === 'USD' ? 0 : p1,
+            usd: cur === 'USD' ? p1 : 0,
+            tl
+          };
+        }).filter(i => i.code && i.name && (i.eur > 0 || i.usd > 0 || i.tl > 0));
+        if (!list.length) throw new Error('Geçerli satır bulunamadı');
+        const updated = new Date().toISOString().slice(0, 10);
+        if (!writeJ(K_CAT, { items: list, updated })) throw new Error('Tarayıcı belleği dolu');
+        items = list;
+        $('#upd').textContent = 'Son güncelleme: ' + updated;
+        $('#st').textContent = list.length + ' ürün güncellendi.';
+        updateImgStats();
+      } catch (err) { $('#st').textContent = 'Hata: ' + (err.message || 'dosya okunamadı') }
+      e.target.value = '';
+    };
+    $('#xlDef').onclick = () => {
+      if (!DEFAULT_CATALOG.items.length) { $('#st').textContent = 'Gömülü katalog boş.'; return }
+      writeJ(K_CAT, DEFAULT_CATALOG);
+      items = DEFAULT_CATALOG.items;
+      $('#upd').textContent = 'Son güncelleme: ' + DEFAULT_CATALOG.updated + ' (fiyat listesi.xlsx)';
+      $('#st').textContent = items.length + ' ürün gömülü Excel\'den yüklendi.';
+      updateImgStats();
+      render();
+    };
+
+    let users = [], me = null, sel = null, canW = true, setup = false;
+    const enc = new TextEncoder(), b64 = u => btoa(String.fromCharCode(...u)), unb = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    async function hp(pw, salt) {
+      const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+      return b64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 150000 }, k, 256)));
+    }
+    async function mk(name, pw, role, full) { const s = crypto.getRandomValues(new Uint8Array(16)); return { u: name.trim().toLowerCase(), s: b64(s), h: await hp(pw, s), r: role, n: (full || '').trim() } }
+    function upd(l) {
+      if (!writeJ(K_USERS, l)) { $('#ae').textContent = 'Kaydedilemedi: tarayıcı depolama izni yok.'; return false }
+      users = l; $('#ae').textContent = ''; renderUsers(); return true;
+    }
+    // yönetici her zaman teklif verebilir; üyede q === false ise kapalıdır (varsayılan: açık)
+    function canQuote() { const u = me && users && users.find(x => x.u === me); return !!u && (u.r === 'admin' || u.q !== false) }
+    function renderUsers() {
+      const b = $('#ul'); b.replaceChildren();
+      users.forEach(x => {
+        const r = h('div', 'ur'), sp = h('span', null, (x.n || '(adsız)') + ' · ' + x.u + (x.r === 'admin' ? ' · yönetici' : ' · üye'));
+        const k = h('button', 'g', 'Düzenle');
+        k.onclick = () => { sel = x.u; $('#en').value = x.n || ''; $('#cp').value = ''; $('#es').textContent = '(' + x.u + ')'; $('#en').focus() };
+        r.append(sp, k);
+        if (x.r !== 'admin') {
+          const d = h('button', null, 'Çıkar');
+          d.onclick = () => {
+            if (d.dataset.o) { upd(users.filter(y => y.u !== x.u)); return }
+            d.dataset.o = 1; d.textContent = 'Emin misiniz?';
+            setTimeout(() => { delete d.dataset.o; d.textContent = 'Çıkar' }, 3000);
+          };
+          const qb = h('button', x.q === false ? 'g' : null, 'Teklif: ' + (x.q === false ? 'Kapalı' : 'Açık'));
+          qb.title = 'Üyenin teklif verebilme yetkisini aç/kapat';
+          qb.onclick = () => upd(users.map(y => y.u === x.u ? { ...y, q: y.q === false } : y));
+          r.append(qb, d);
+        }
+        b.append(r);
+      });
+    }
+    function view() {
+      const li = me && users && users.find(x => x.u === me), has = users && users.some(x => x.r === 'admin');
+      $('#gate').hidden = !!li; $('#app').hidden = !li; $('#out').hidden = !li; $('#tq').hidden = !li || !canQuote(); $('#am').hidden = !(li && li.r === 'admin');
+      if (li) {
+        isAd = li.r === 'admin'; $('#admin').hidden = !(am && isAd); $('#who').textContent = li.u;
+        if (li.r === 'admin') renderUsers();
+        render(); return;
+      }
+      me = null; setup = !has;
+      $('#gt').textContent = setup ? 'İlk kurulum' : 'Giriş';
+      $('#gb').textContent = setup ? 'Yöneticiyi oluştur' : 'Giriş yap';
+      $('#gm').textContent = setup ? 'Yönetici kullanıcı adı/e-postası ve şifresini belirleyin (tarayıcıda yerel olarak saklanır).' : '';
+      $('#gf').hidden = false; $('#gn').hidden = !setup;
+    }
+    $('#gb').onclick = async () => {
+      const u = $('#gu').value.trim().toLowerCase(), p = $('#gp').value, e = $('#ge'); e.textContent = '';
+      if (!u || p.length < 6) { e.textContent = 'Kullanıcı adı ve en az 6 karakterli şifre girin.'; return }
+      try {
+        if (setup) { const a = await mk(u, p, 'admin', $('#gn').value); if (!upd([a])) throw new Error() }
+        else { const x = users.find(y => y.u === u); if (!x || await hp(p, unb(x.s)) !== x.h) { e.textContent = 'Kullanıcı adı veya şifre hatalı.'; return } }
+        { const r0 = users.find(y => y.u === u); await startSession(u, r0.h) }
+        me = u; try { const rec = users.find(y => y.u === u); if ($('#rm').checked) localStorage.setItem(K_REM, JSON.stringify({ u, h: rec.h })) } catch (_) { }
+        $('#gp').value = ''; view();
+      } catch (_) { e.textContent = 'İşlem yapılamadı.' }
+    };
+    $('#gp').onkeydown = e => { if (e.key === 'Enter') $('#gb').click() };
+    $('#out').onclick = () => { qt = false; am = false; me = null; try { localStorage.removeItem(K_REM) } catch (_) { } view() };
+    $('#na').onclick = async () => {
+      const nm = $('#nn').value.trim(), u = $('#nu').value.trim().toLowerCase(), p = $('#np').value, e = $('#ae');
+      if (nm.length < 2 || !u || p.length < 6) { e.textContent = 'Ad soyad, kullanıcı adı ve en az 6 karakterli şifre girin.'; return }
+      if (users.some(x => x.u === u)) { e.textContent = 'Bu kullanıcı adı zaten var.'; return }
+      if (upd([...users, await mk(u, p, 'uye', nm)])) { $('#nn').value = ''; $('#nu').value = ''; $('#np').value = ''; e.textContent = 'Üye eklendi.' }
+    };
+    $('#cb').onclick = async () => {
+      const p = $('#cp').value, nm = $('#en').value.trim(), e = $('#ae'), x = users.find(y => y.u === sel);
+      if (!x) { e.textContent = 'Önce listeden bir kullanıcı seçin.'; return }
+      if (p && p.length < 6) { e.textContent = 'Şifre en az 6 karakter olmalı.'; return }
+      const n = p ? await mk(x.u, p, x.r, nm) : { ...x, n: nm };
+      if (upd(users.map(y => y.u === x.u ? n : y))) { $('#cp').value = ''; $('#en').value = ''; sel = null; $('#es').textContent = '(listeden "Düzenle" seçin)'; e.textContent = 'Kaydedildi.' }
+    };
+    $('#rb').onclick = () => {
+      const n = v => parseFloat(String(v).replace(',', '.')), e = n($('#re').value), u = n($('#ru').value), m = $('#rmsg');
+      if (!(e > 0) || !(u > 0)) { m.textContent = 'Geçerli euro ve dolar kuru girin.'; return }
+      const d = new Date();
+      const r = { eur: e, usd: u, src: 'elle girildi', day: todayISO(), ts: d.toLocaleDateString('tr-TR') + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) };
+      if (writeJ(K_RATE, r)) { rate = r; m.textContent = 'Kur kaydedildi.'; if (qt) render() }
+      else m.textContent = 'Kaydedilemedi.';
+    };
+    $('#rfb').onclick = async () => {
+      const m = $('#rmsg'); m.textContent = 'Günlük kur alınıyor…';
+      const got = await fetchDailyRates();
+      m.textContent = got ? 'Günlük kur güncellendi (€: ' + rt(got.eur) + ', $: ' + rt(got.usd) + ').' : 'Günlük kur alınamadı (internet bağlantısını kontrol edin).';
+    };
+
+    // Görsel yükleme (tek tek veya tüm klasör)
+    async function handleImageFiles(fileList, isBatchFolder) {
+      const fs = [...fileList].filter(f => /\.(jpe?g|png|webp)$/i.test(f.name));
+      const st = $('#ist');
+      if (!fs.length) { st.textContent = 'Seçimde uygun görsel (.jpg, .jpeg, .png, .webp) bulunamadı.'; return }
+      st.textContent = fs.length + ' görsel işleniyor…';
+      // Aynı normKey için uzantı önceliği (jpg > png > webp)
+      const best = new Map();
+      fs.forEach(f => {
+        const k = normKey(f.name); if (!k) return;
+        const rk = extRank(f.name), prev = best.get(k);
+        if (!prev || rk > prev.rank) best.set(k, { key: k, compact: compactKey(f.name), name: f.name, blob: f, rank: rk });
+      });
+      const records = [...best.values()].map(r => {
+        if (isBatchFolder && imgMap.has(r.key)) {
+          const cur = imgMap.get(r.key);
+          if ((cur.rank || 0) > r.rank) return null;
+        }
+        return { key: r.key, compact: r.compact, name: r.name, blob: r.blob, rank: r.rank };
+      }).filter(Boolean);
+      try {
+        if (records.length) await idbPutImages(records);
+        if (records.length && ONLINE && TOKEN) { st.textContent = 'Sunucuya yükleniyor…'; await uploadImgs(records) }
+        Object.keys(IM).forEach(k => delete IM[k]);
+        await reloadImages();
+        render();
+        st.textContent = records.length + ' görsel kaydedildi. ' + st.textContent;
+      } catch (err) { st.textContent = 'Hata: ' + (err.message || 'görseller kaydedilemedi') }
+    }
+    $('#imBtn').onclick = () => $('#im').click();
+    $('#dirBtn').onclick = () => $('#imDir').click();
+    $('#im').onchange = e => { handleImageFiles(e.target.files, false); e.target.value = '' };
+    $('#imDir').onchange = e => { handleImageFiles(e.target.files, true); e.target.value = '' };
+    $('#imClr').onclick = async () => {
+      await idbClearImages();
+      if (ONLINE && TOKEN) { await apiCall('img', { method: 'DELETE' }).catch(() => { }); SRV_IMGS = [] }
+      Object.keys(IM).forEach(k => delete IM[k]);
+      await reloadImages();
+      render();
+    };
+
+    // Logo yükleme / kaldırma
+    $('#lg').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { await idbSetMeta('logo', { name: f.name, blob: f }); await loadLogo(); if (ONLINE && TOKEN) apiCall('logo', { method: 'PUT', headers: { 'X-Meta': encodeURIComponent(JSON.stringify({ type: f.type || 'image/png' })) }, body: f }).catch(() => { }) }
+      catch (err) { $('#lstg').textContent = 'Logo kaydedilemedi: ' + (err.message || 'hata') }
+      e.target.value = '';
+    };
+    $('#lgClr').onclick = async () => { await idbSetMeta('logo', null); await loadLogo(); if (ONLINE && TOKEN) apiCall('logo', { method: 'DELETE' }).catch(() => { }) };
+
+    // JSON Yedekleme
+    $('#expBtn').onclick = () => {
+      const data = { v: 1, exported: new Date().toISOString(), users, catalog: readJ(K_CAT, null), rates: readJ(K_RATE, null) };
+      const b = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      triggerDownload('fiyat-listesi-yedek-' + new Date().toISOString().slice(0, 10) + '.json', b);
+      $('#bkst').textContent = 'Yedek dosyası indirildi.';
+    };
+    $('#impBtn').onclick = () => $('#imp').click();
+    $('#imp').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        if (Array.isArray(d.users)) { writeJ(K_USERS, d.users); users = d.users }
+        if (d.catalog && Array.isArray(d.catalog.items)) { writeJ(K_CAT, d.catalog); items = d.catalog.items; $('#upd').textContent = d.catalog.updated ? 'Son güncelleme: ' + d.catalog.updated : '' }
+        if (d.rates && d.rates.eur > 0) { writeJ(K_RATE, d.rates); rate = d.rates; $('#re').value = d.rates.eur; $('#ru').value = d.rates.usd || '' }
+        $('#bkst').textContent = 'Yedek yüklendi (' + items.length + ' ürün, ' + users.length + ' kullanıcı).';
+        view();
+      } catch (err) { $('#bkst').textContent = 'Hata: Geçersiz yedek dosyası.' }
+      e.target.value = '';
+    };
+
+    // Başlangıç
+    const DEFAULT_CATALOG = { updated: '2026-12-04', source: 'fiyat listesi.xlsx', items: [{ "code": "TRP 00 2000", "name": "HİDROLİK TRANSPALET 2000 Kg", "ara": "Transpaletler", "alt": "", "eur": 0, "usd": 0, "tl": 13000 }, { "code": "TRP 00 2500", "name": "HİDROLİK TRANSPALET 2500 Kg", "ara": "Transpaletler", "alt": "", "eur": 0, "usd": 0, "tl": 23000 }, { "code": "PT 153-I22TOPAUTO", "name": "PETES FAR AYAR CİHAZI MOD. HBA40 TOUCH", "ara": "Test Cihazları", "alt": "FAR AYAR CİHAZLARI", "eur": 2175, "usd": 0, "tl": 0 }, { "code": "10 04 VCO-K", "name": "VCO-K FASEP ROT AYAR MAKİNASI", "ara": "Rotlar", "alt": "", "eur": 25000, "usd": 0, "tl": 0 }, { "code": "CRGH EX-BT-XP", "name": "CORGHI EXACT BLACKTECH  ROT AYAR CİHAZI(ÇUKUR)", "ara": "Rotlar", "alt": "Kameralı Rot Cihazları", "eur": 35000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-33106101", "name": "Corghi EXACT 7 PLUS II Rot Cihazı", "ara": "Rotlar", "alt": "CCD Sensörlü Rot Cihazları", "eur": 13500, "usd": 0, "tl": 0 }, { "code": "CRGH 0-33107601", "name": "Corghi EXACT 70 PLUS II Binek + Ağır Vasıta Rot Cihazı", "ara": "Rotlar", "alt": "CCD Sensörlü Rot Cihazları", "eur": 19250, "usd": 0, "tl": 0 }, { "code": "CRGH REMO", "name": "Corghi REMO Compact Duo Rot Cihazı", "ara": "Rotlar", "alt": "Robotik Rot Cihazları", "eur": 37500, "usd": 0, "tl": 0 }, { "code": "UNIT 3D/W-SS-SPG6M", "name": "UNITROL VISIONLITH 3D İKİ KAMERALI LİFT MODELİ ROT AYAR CIHAZI", "ara": "Rotlar", "alt": "Kameralı Rot Cihazları", "eur": 7750, "usd": 0, "tl": 0 }, { "code": "CRGH 0-34102101/00-36", "name": "Corghi EXACT LINEAR 3D ALIGNER II - FP - NEXT SMALL TARGETS", "ara": "Rotlar", "alt": "Kameralı Rot Cihazları", "eur": 14000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-34103001/00-16", "name": "CORGHI EXACT PRECISION QUATTRO 4D", "ara": "Rotlar", "alt": "Kameralı Rot Cihazları", "eur": 19500, "usd": 0, "tl": 0 }, { "code": "CRGH 0-34102101/00-16", "name": "CORGHI 3D ALLIGNER II LINEAR PLUS NO CLAMPS", "ara": "Rotlar", "alt": "Kameralı Rot Cihazları", "eur": 12500, "usd": 0, "tl": 0 }, { "code": "CRGH 0-35100901", "name": "Corghi REMO 4C Rot Cihazı", "ara": "Rotlar", "alt": "Robotik Rot Cihazları", "eur": 75000, "usd": 0, "tl": 0 }, { "code": "05 GM 00003", "name": "5 TON HİDROPNOMATİK KRİKO", "ara": "Krikolar", "alt": "Hidropnomatik", "eur": 0, "usd": 0, "tl": 22500 }, { "code": "05 GAV 0001", "name": "2 TON GARAJ KRİKO KISA T2-GAV", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 10000 }, { "code": "05 GAV 0002", "name": "2 TON ALÇAK PROFİL GARAJ KRİKO T02-GAV", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 11500 }, { "code": "05 ALF 0100", "name": "2 TON HİDROLİK ALÇAK PROFİL KRİKO ALFA", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 22000 }, { "code": "05 ALF 0101", "name": "2 TON HİDROLİK GARAJ KRİKO ALFA", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 22000 }, { "code": "05 ALF 0102", "name": "3 TON HİDROLİK ALÇAK PROFİL KRİKO ALFA", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 25000 }, { "code": "05 ALF 0103", "name": "3 TON HİDROLİK GARAJ KRİKO ALFA", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 24000 }, { "code": "05 ALF 0125", "name": "3 TON BANDONİ KÖRÜKLÜ KRİKO ALFA", "ara": "Krikolar", "alt": "Havalı Krikolar", "eur": 0, "usd": 0, "tl": 14000 }, { "code": "05 GM 00001", "name": "15-25-50 TON HPM HAVALI KRİKO", "ara": "Krikolar", "alt": "Hidropnomatik", "eur": 0, "usd": 0, "tl": 40000 }, { "code": "05 03 00002", "name": "2.5 TON SUV KRİKO ÇANTALI", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 70, "tl": 0 }, { "code": "05 013-0038", "name": "2 TON GARAJ KRİKOSU", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 3500 }, { "code": "05 013-0101", "name": "2 TON ALÇAK PROFİL KRİKOSU BAŞARAN", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 3200 }, { "code": "05 013-0135", "name": "3 TON ALÇAK PROFİL KRİKOSU BAŞARAN", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 23000 }, { "code": "05 013-0104", "name": "3 TON GARAJ KRİKOSU BAŞARAN", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 21500 }, { "code": "05 03 00001", "name": "DHT 3 TON GARAJ KRİKOSU", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 250, "tl": 0 }, { "code": "05 03 KRK-000", "name": "1800 KG KÖRÜKLÜ GARAJ KRİKOSU (BAMEK)", "ara": "Krikolar", "alt": "Havalı Krikolar", "eur": 0, "usd": 0, "tl": 2500 }, { "code": "02 03 00 000", "name": "3 TON HİDROLİK KRİKO", "ara": "Krikolar", "alt": "Şişe Krikolar", "eur": 0, "usd": 0, "tl": 2450 }, { "code": "05 12 HM01-2", "name": "2 TON HİDROLİK ALÇAK PROFİL KRİKO", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 23000 }, { "code": "05 12 HM02", "name": "3 TON HİDROLİK GARAJ KRİKOSU", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 30000 }, { "code": "05 12 HM02-1", "name": "3 TON HİDROLİK ALÇAK PROFİL KRİKO", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 30000 }, { "code": "05 12 HM03", "name": "5 TON HİDROLİK GARAJ KRİKOSU", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 37000 }, { "code": "02 05 00 000", "name": "5 TON UZUN HİDROLİK KRİKO", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 2750 }, { "code": "02 10 00 000", "name": "10 TON HİDROLİK KRİKO-UZUN", "ara": "Krikolar", "alt": "Şişe Krikolar", "eur": 0, "usd": 0, "tl": 3300 }, { "code": "02 20 00 000", "name": "20 TON HİDROLİK KRİKO", "ara": "Krikolar", "alt": "Şişe Krikolar", "eur": 0, "usd": 0, "tl": 6600 }, { "code": "02 25 00 000", "name": "25 TON HİDROLİK KRİKO", "ara": "Krikolar", "alt": "Şişe Krikolar", "eur": 0, "usd": 0, "tl": 8250 }, { "code": "02 30 00 000", "name": "30 TON HİDROLİK KRİKO", "ara": "Krikolar", "alt": "Şişe Krikolar", "eur": 0, "usd": 0, "tl": 10000 }, { "code": "02 50 00 000", "name": "50 TON HİDROLİK KRİKO", "ara": "Krikolar", "alt": "Şişe Krikolar", "eur": 0, "usd": 0, "tl": 27500 }, { "code": "20 50T 00 000", "name": "50 TON TELESKOBİK KRİKO 3 PİSTON", "ara": "Krikolar", "alt": "Hidropnomatik", "eur": 0, "usd": 0, "tl": 70000 }, { "code": "05 GM 00002", "name": "HİDROPNOMATİK KRİKO 50/30 TON", "ara": "Krikolar", "alt": "Hidropnomatik", "eur": 0, "usd": 0, "tl": 37500 }, { "code": "05 013-0102", "name": "2.5 TON MİNİ HİDROLİK KRİKO BAŞARAN", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 8000 }, { "code": "05 12 HM04", "name": "2 TON MİNİ KRİKO", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 11500 }, { "code": "05 12 HM12", "name": "750 kg DİKEY ŞANZUMAN KRİKOSU", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 25000 }, { "code": "05 ALF 1540", "name": "15-40 HAVALI KRİKO ALFA", "ara": "Krikolar", "alt": "Hidropnomatik", "eur": 0, "usd": 0, "tl": 35000 }, { "code": "05 13-0102", "name": "BAŞARAN 45-30-15 TON HİDRO PNÖMATİK KRİKO", "ara": "Krikolar", "alt": "Hidropnomatik", "eur": 0, "usd": 0, "tl": 35000 }, { "code": "05 12 HM11", "name": "1 TON YATAY ŞANZUMAN KRİKO", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 32000 }, { "code": "05 ALF 0104", "name": "5 TON HİDROLİK GARAJ KRİKO ALFA", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 28000 }, { "code": "05 12 HM01", "name": "2 TON HİDROLİK GARAJ KRİKOSU", "ara": "Krikolar", "alt": "Arabalı Krikolar", "eur": 0, "usd": 0, "tl": 23000 }, { "code": "05 GM 00004", "name": "3 TON HİDROPNOMATİK KRİKO", "ara": "Krikolar", "alt": "Hidropnomatik", "eur": 0, "usd": 0, "tl": 35000 }, { "code": "09 31009926", "name": "DALGAKIRAN TIDY 20 13 BAR VİDALI KOMPRESÖR", "ara": "Kompresörler", "alt": "VİDALI KOMPRESÖRLER", "eur": 5000, "usd": 0, "tl": 0 }, { "code": "09 YK 01208", "name": "YILDIRIM PRO 6700-11 380V 500LT PİSTONLU KOMPRESÖR", "ara": "Kompresörler", "alt": "PİSTONLU KOMPRESÖRLER", "eur": 0, "usd": 0, "tl": 95000 }, { "code": "09 PD22 300", "name": "Aydın Trafo Pistonlu Kompresör 300 lt 12 Bar Benzinli Marşlı", "ara": "Kompresörler", "alt": "MOBİL SERVİS KOMPRESÖRLERİ", "eur": 4450, "usd": 0, "tl": 0 }, { "code": "09 31001060", "name": "DALGAKIRAN TIDY(13BAR)VİDALI KOMPRESÖR KURUTUCULU", "ara": "Kompresörler", "alt": "VİDALI KOMPRESÖRLER", "eur": 7500, "usd": 0, "tl": 0 }, { "code": "09 YK 01306", "name": "YILDIRIM GSA 5700-11-270LT BENZİNLİ MOBİL KOMPRESÖR", "ara": "Kompresörler", "alt": "MOBİL SERVİS KOMPRESÖRLERİ", "eur": 4000, "usd": 0, "tl": 0 }, { "code": "09 D5 11B", "name": "DUCOMP VİDALI KOMPRESÖR D 5,5 11 BAR", "ara": "Kompresörler", "alt": "VİDALI KOMPRESÖRLER", "eur": 0, "usd": 0, "tl": 110000 }, { "code": "MHK HRV070", "name": "MEHAK 24LT SESSİZ KOMPRESÖR 800 WAT", "ara": "Kompresörler", "alt": "Diğer", "eur": 0, "usd": 0, "tl": 9150 }, { "code": "MHK HRV071", "name": "MEHAK 50LT SESSİZ KOMPRESÖR 1100 WAT", "ara": "Kompresörler", "alt": "Diğer", "eur": 0, "usd": 0, "tl": 13760 }, { "code": "09 TRY158CFD", "name": "TRYCOMP 15kW.  KAYIŞKASNAKLI TANKÜSTÜ KURUTUCULU VİDALI HAVA KOMPRESÖRÜ", "ara": "Kompresörler", "alt": "VİDALI KOMPRESÖRLER", "eur": 0, "usd": 0, "tl": 245000 }, { "code": "09 MKE 155", "name": "HAVA KURUTUCU", "ara": "Kompresörler", "alt": "VİDALI KOMPRESÖRLER", "eur": 0, "usd": 0, "tl": 60000 }, { "code": "09 31000751", "name": "T7 10BAR VİDALI KOMPRESOR DEPOLU", "ara": "Kompresörler", "alt": "VİDALI KOMPRESÖRLER", "eur": 3900, "usd": 0, "tl": 0 }, { "code": "1000.01 Y.DELTA", "name": "CAP ARAÇ İÇİ KOMPRESÖR JENERATÖRÜ (MOBİL)", "ara": "Kompresörler", "alt": "MOBİL SERVİS KOMPRESÖRLERİ", "eur": 13000, "usd": 0, "tl": 0 }, { "code": "09 32000478", "name": "D 10-500 T ÇİFT KADEMELİ PİSTONLU KOMPRESÖR", "ara": "Kompresörler", "alt": "PİSTONLU KOMPRESÖRLER", "eur": 2550, "usd": 0, "tl": 0 }, { "code": "09 DSC-P 500-10 HP", "name": "TORTARELLİ 500 12/10 hp PİSTONLU KOMPRESÖR", "ara": "Kompresörler", "alt": "PİSTONLU KOMPRESÖRLER", "eur": 2350, "usd": 0, "tl": 0 }, { "code": "09 31001052", "name": "DALGAKIRAN 13 BAR 20HP VİDALI KOMPRESÖR", "ara": "Kompresörler", "alt": "VİDALI KOMPRESÖRLER", "eur": 5000, "usd": 0, "tl": 0 }, { "code": "09 31000864", "name": "T 10 13BAR VİDALI KOMPRESÖR DEPOLU", "ara": "Kompresörler", "alt": "VİDALI KOMPRESÖRLER", "eur": 5000, "usd": 0, "tl": 0 }, { "code": "09 DHT 0008", "name": "DHT SESSİZ KOMPRESÖR 8 LT", "ara": "Kompresörler", "alt": "Diğer", "eur": 0, "usd": 200, "tl": 0 }, { "code": "09 DHT 0015", "name": "DHT SESSİZ KOMPRESÖR 15 LT", "ara": "Kompresörler", "alt": "Diğer", "eur": 0, "usd": 270, "tl": 0 }, { "code": "09 DHT 0025", "name": "DHT SESSİZ KOMPRESÖR 25 LT", "ara": "Kompresörler", "alt": "Diğer", "eur": 0, "usd": 280, "tl": 0 }, { "code": "09 DHT 0050", "name": "DHT SESSİZ KOMPRESÖR 50 LT", "ara": "Kompresörler", "alt": "Diğer", "eur": 0, "usd": 365, "tl": 0 }, { "code": "33AB 00 000-380V", "name": "SCARLET AUTO BOT 14-56 380V/50Hz KABLO KUMANDALI", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 595000 }, { "code": "83L 00 000-380V-EKO", "name": "SWING EKO 14-30 380V 3 ZİNCİRLİ KABLOLU KUMANDALI", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 415000 }, { "code": "33 00 000", "name": "SPEEDY 14-56 380V/50Hz KABLO KUMANDALI", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 495000 }, { "code": "33RC 00 000", "name": "SPEEDY 14-56 380V/50Hz UZAKTAN KUMANDA", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 495000 }, { "code": "65 00 000", "name": "MOBIL ALLEGRO 14-26 380V/50Hz KABLO KUMANDA", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 515000 }, { "code": "65RC 00 000", "name": "MOBIL ALLEGRO 14-26 380V/50Hz UZAKTAN KUMANDA", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 515000 }, { "code": "66Y 00 000", "name": "ALLEGRO EKO 14-28 380V/50HZ KABLO KUMANDA", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 375000 }, { "code": "66YRC 00 000", "name": "ALLEGRO EKO 14-28 380V/50HZ  UZAKTAN KUMANDALI", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 375000 }, { "code": "83 00 000", "name": "SWING 14-30 380V/50Hz KABLOLU KUMANDALI", "ara": "Kamyon Sökme Takma", "alt": "", "eur": 0, "usd": 0, "tl": 302500 }, { "code": "05 00 000", "name": "MULTI - ELEKTRİKLİ BİJON MAKİNESİ 380V", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 68500 }, { "code": "53Y 00 000", "name": "ALLEGRO 14-28 380V/50Hz KABLO KUMANDA", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 383000 }, { "code": "53YRC 00 000", "name": "ALLEGRO 14-28 380V/50Hz UZAKTAN KUMANDA", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 383000 }, { "code": "CRGH 0-12104301/00-16", "name": "CORGHI TTC CW 14-40/56 440 LASTİK SÖKME TAKMA MAKİNASI", "ara": "Kamyon Sökme Takma", "alt": "İthal", "eur": 9416.66, "usd": 0, "tl": 0 }, { "code": "83LRC 00 000-380V-EKO", "name": "SWING EKO 14-30 380V 3 ZİNCİRLİ UZAKTAN KUMANDALI", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 415000 }, { "code": "83L 00 000-380V", "name": "SWING 14-30 380V 3 ZİNCİRLİ KABLOLU KUMANDALI", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 420000 }, { "code": "83L 00 000-220V", "name": "SWING 14-30 220V 3 ZİNCİRLİ KABLOLU KUMANDALI", "ara": "Kamyon Sökme Takma", "alt": "", "eur": 0, "usd": 0, "tl": 223000 }, { "code": "83LRC 00 000-380V", "name": "SWING 14-30 380V 3 ZİNCİRLİ UZAKTAN KUMANDALI", "ara": "Kamyon Sökme Takma", "alt": "Ağır Vasıta", "eur": 0, "usd": 0, "tl": 420000 }, { "code": "68 00 000", "name": "POLISH S 11-30 380V", "ara": "Jant Parlatma Makineleri", "alt": "", "eur": 3800, "usd": 0, "tl": 0 }, { "code": "78D 00 000", "name": "ROLLER MAXI 10-19 380V/50HZ", "ara": "Jant Düzeltme Makineleri", "alt": "König", "eur": 0, "usd": 0, "tl": 170000 }, { "code": "36 00 000", "name": "PANGEA 12-28 380V", "ara": "Jant Düzeltme Makineleri", "alt": "Profesyonel serisi", "eur": 21500, "usd": 0, "tl": 0 }, { "code": "30 00 000", "name": "ELEKTİRİKLİ JANT ISITICISI", "ara": "Jant Düzeltme Makineleri", "alt": "WR serisi", "eur": 0, "usd": 0, "tl": 55000 }, { "code": "84 00 000-380V", "name": "JUMBO DOUBLE 10-26 380V/50HZ - REDÜKTÖRSÜZ", "ara": "Jant Düzeltme Makineleri", "alt": "New Line", "eur": 0, "usd": 0, "tl": 195000 }, { "code": "84 00 000-CE", "name": "JUMBO DOUBLE 10-26 380V/50HZ-CE REDÜKTÖRSÜZ", "ara": "Jant Düzeltme Makineleri", "alt": "New Line", "eur": 0, "usd": 0, "tl": 156000 }, { "code": "86R 00 000", "name": "NEW LİNE 10-24 380V/50HZ GENİŞ GÖVDE REDÜKTÖRLÜ", "ara": "Jant Düzeltme Makineleri", "alt": "New Line", "eur": 0, "usd": 0, "tl": 180000 }, { "code": "54 00 000-380V", "name": "KÖNİG 10-24 380V/50Hz DAR GÖVDE-KASNAKLI", "ara": "Jant Düzeltme Makineleri", "alt": "König", "eur": 0, "usd": 0, "tl": 168000 }, { "code": "54 00 000-380V-CE", "name": "KÖNİG 10-24 380V/50Hz-CE DAR GÖVDE-KASNAKLI", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 0, "usd": 0, "tl": 134000 }, { "code": "55 00 000-380V", "name": "KÖNİG 10-24 380V/50 GENİŞ GÖVDE REDÜKTOR", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 0, "usd": 0, "tl": 98500 }, { "code": "55K 00 000-380", "name": "KÖNİG 10-24 380V/50 GENİŞ GÖVDE KÖPRÜLÜ", "ara": "Jant Düzeltme Makineleri", "alt": "König", "eur": 0, "usd": 0, "tl": 170000 }, { "code": "56 00 000-380", "name": "KÖNİG DIGITAL 10-26 380V PROFESSIONAL", "ara": "Jant Düzeltme Makineleri", "alt": "Profesyonel serisi", "eur": 18000, "usd": 0, "tl": 0 }, { "code": "14D 00 000-380V", "name": "JUNIOR DOUBLE HAFİF TİP 10-24 380V", "ara": "Jant Düzeltme Makineleri", "alt": "New Line", "eur": 0, "usd": 0, "tl": 92000 }, { "code": "14S 00 000-380V", "name": "JUNIOR HAFİF TİP 10-24 380V", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 0, "usd": 0, "tl": 85000 }, { "code": "74 00 000-54-55-57", "name": "POLISH KIT 380V (54 00/55 00/57 00)", "ara": "Jant Düzeltme Makineleri", "alt": "König", "eur": 0, "usd": 0, "tl": 40000 }, { "code": "36CL 00 000", "name": "PANGEA 12-28 380V CENTER LOCK", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 22200, "usd": 0, "tl": 0 }, { "code": "84TCL 00 000-CE", "name": "JUMBO DOUBLE 10-26 380V/50HZ - REDÜKTÖRSÜZ TORNASIZ CENTER LOCK", "ara": "Jant Düzeltme Makineleri", "alt": "New Line", "eur": 0, "usd": 0, "tl": 133000 }, { "code": "54K 00 000-CE", "name": "KÖNİG 10-24 380V/50Hz DAR GÖVDE-KASNAKLI KÖPRÜLÜ", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 0, "usd": 0, "tl": 48000 }, { "code": "WR301GL-3P380", "name": "WR301GL JANT DÜZELTME 10-28 TORNALI REDÜKTÖRLÜ (TEK PİSTONLU)", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 0, "usd": 0, "tl": 180000 }, { "code": "WR402BL-3P380", "name": "WR402BL JANT DÜZELTME 10-30 TORNALI (İKİ PİSTONLU)", "ara": "Jant Düzeltme Makineleri", "alt": "WR serisi", "eur": 0, "usd": 0, "tl": 195000 }, { "code": "WR402BL-3P380CE", "name": "WR402BL JANT DÜZELTME 10-30 TORNALI (İKİ PİSTONLU) CE Lİ", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 0, "usd": 0, "tl": 206000 }, { "code": "WR201DL-1P220CE", "name": "WR201DL JANT DÜZELTME 10-26 TORNALI MOTOR SÜRÜCÜLÜ 220V CE Lİ", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 0, "usd": 0, "tl": 168000 }, { "code": "WR101-3P380", "name": "WR101 JANT DÜZELTME 10-26", "ara": "Jant Düzeltme Makineleri", "alt": "WR serisi", "eur": 0, "usd": 0, "tl": 85000 }, { "code": "WR102-3P380", "name": "WR102 JANT DÜZELTME 10-26", "ara": "Jant Düzeltme Makineleri", "alt": "WR serisi", "eur": 0, "usd": 0, "tl": 92000 }, { "code": "WR201GR-3P380", "name": "WR201GR JANT DÜZELTME 10-19", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 0, "usd": 0, "tl": 170000 }, { "code": "WR302BL-3P380", "name": "WR302BL JANT DÜZELTME 10-28 TORNALI (ÇİFT PİSTONLU)", "ara": "Jant Düzeltme Makineleri", "alt": "WR serisi", "eur": 0, "usd": 0, "tl": 185000 }, { "code": "36QC 00 000-415V", "name": "PANGEA 12-28 415V 3PH QUİCK CLAMP", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 15500, "usd": 0, "tl": 0 }, { "code": "WR201BL-3P380", "name": "WR201BL JANT DÜZELTME 10-26 TORNALI", "ara": "Jant Düzeltme Makineleri", "alt": "WR serisi", "eur": 0, "usd": 0, "tl": 168000 }, { "code": "WR201DL-1P220", "name": "WR201DL JANT DÜZELTME 10-26 TORNALI MOTOR SÜRÜCÜLÜ 220V", "ara": "Jant Düzeltme Makineleri", "alt": "", "eur": 0, "usd": 0, "tl": 168000 }, { "code": "500 40 000", "name": "İKİNCİ EL ARAÇ LİFTİ", "ara": "İkinci El", "alt": "", "eur": 0, "usd": 0, "tl": 70000 }, { "code": "500 50 000", "name": "İKİNCİ EL KOMPRESÖR", "ara": "İkinci El", "alt": "", "eur": 0, "usd": 0, "tl": 70000 }, { "code": "500 60 000", "name": "İKİNCİ EL ROT", "ara": "İkinci El", "alt": "", "eur": 0, "usd": 0, "tl": 70000 }, { "code": "500 00 000", "name": "İKİNCİ EL BALANS MAKİNA", "ara": "İkinci El", "alt": "", "eur": 0, "usd": 0, "tl": 15000 }, { "code": "500 30 000", "name": "İKİNCİ EL JANT DÜZELTME", "ara": "İkinci El", "alt": "", "eur": 0, "usd": 0, "tl": 70000 }, { "code": "81 00 000-AT", "name": "AİR TOWER", "ara": "Diğer Ekipmanlar", "alt": "", "eur": 0, "usd": 0, "tl": 160000 }, { "code": "50 00 000", "name": "PAİNTER (BELGESİZ)", "ara": "Diğer Ekipmanlar", "alt": "", "eur": 0, "usd": 0, "tl": 260000 }, { "code": "50 00 000-ATEX", "name": "PAİNTER (EXPROOF BELGELİ)", "ara": "Diğer Ekipmanlar", "alt": "", "eur": 0, "usd": 0, "tl": 290000 }, { "code": "50C 00 000", "name": "CLEANER Jant Toz Boya Temizleme Vakum Tabancası", "ara": "Diğer Ekipmanlar", "alt": "", "eur": 250, "usd": 0, "tl": 0 }, { "code": "62QHG 00 000", "name": "OVEN JANT TOZ BOYA FIRINI (YATAY GAZLI)", "ara": "Diğer Ekipmanlar", "alt": "", "eur": 0, "usd": 0, "tl": 550000 }, { "code": "49 00 000", "name": "BLASTER KUMLAMA MAKİNESİ", "ara": "Diğer Ekipmanlar", "alt": "", "eur": 0, "usd": 0, "tl": 250000 }, { "code": "50P 00 000", "name": "POWDER TOZ BOYA KABİNİ ÇİFTLİ", "ara": "Diğer Ekipmanlar", "alt": "", "eur": 0, "usd": 0, "tl": 155000 }, { "code": "62QH 00 000", "name": "OVEN JANT TOZ BOYA FIRINI (YATAY)", "ara": "Diğer Ekipmanlar", "alt": "", "eur": 0, "usd": 0, "tl": 450000 }, { "code": "50PS 00 000", "name": "POWDER SOLO TOZ BOYA KABİNİ TEKLİ", "ara": "Diğer Ekipmanlar", "alt": "", "eur": 0, "usd": 0, "tl": 135000 }, { "code": "102 00 000 TP-02HV", "name": "CNC TORNA TEZGAHI ELEGANCE 28 TP-02H WIN OEM PC", "ara": "Cnc Torna", "alt": "", "eur": 31500, "usd": 0, "tl": 0 }, { "code": "105 00 000 TP-01HV", "name": "CHARISMA 28 JANT TORNA MAKİNASI + WIN OEM PC", "ara": "Cnc Torna", "alt": "", "eur": 34500, "usd": 0, "tl": 0 }, { "code": "CRGH 0-11901331", "name": "CORGHI PROLINE 324 ŞOKLAMA + PLUS Sökme Takma", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 3625, "usd": 0, "tl": 0 }, { "code": "BS 103 00-2D", "name": "BİSMANT LÜKS ZANİNİ 10-24 380V/60HZ - 2 DEVİRLİ", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 102500 }, { "code": "CRGH UNİFORMTY", "name": "UNİFORMITY SÖKME TAKMA MAKİNASI", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 35000, "usd": 0, "tl": 0 }, { "code": "97 00 000-2D", "name": "AVANTGARDE 10-24 380V TAM OTOM. 2 DEVİR", "ara": "Binek Sökme Takmalar", "alt": "Avantgarde", "eur": 0, "usd": 0, "tl": 184000 }, { "code": "THY 47 00 000", "name": "ZANİNİ TİP DAMAK DÜŞÜRME MAKİNESİ (THY İÇİN ÖZEL)", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 140000 }, { "code": "72 00 000-BE", "name": "ZANİNİ BLACK EDİTİON TAM OTOM. 12-24 380V 2 DEVİR + PLUS MANUEL", "ara": "Binek Sökme Takmalar", "alt": "Favorite", "eur": 0, "usd": 0, "tl": 230000 }, { "code": "98Tİ 00 000-ML", "name": "AVANTGARDE 12-26 380V TAM OTOM. + ŞOKLAMA + PLUS OTOMATİK + HAVA SAATİ + MANUEL LEVYE", "ara": "Binek Sökme Takmalar", "alt": "Avantgarde", "eur": 0, "usd": 0, "tl": 330000 }, { "code": "CRGH MASTERCODE", "name": "CORGHI ARTIGLIO MASTER CODE Sökme Takma", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 32500, "usd": 0, "tl": 0 }, { "code": "70Tİ 00 000", "name": "BRAVA MAXI 14-26 380V ŞOKLAMALI", "ara": "Binek Sökme Takmalar", "alt": "Yarı Otomatik", "eur": 0, "usd": 0, "tl": 189000 }, { "code": "CRGH 0-11117941", "name": "CORGHI A222 Tİ 2V SÖKME TAKMA MAKİNASI 400/3/50", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 3750, "usd": 0, "tl": 0 }, { "code": "CRGH 0-11121602/00-16", "name": "CORGHI ARTIGLIO SPACE SAVER TI Sökme Takma", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 6458.33, "usd": 0, "tl": 0 }, { "code": "CRGH 8-11100343", "name": "CORGHI HELPER DX MULTIFUNZIONE (PLUS)", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 1500, "usd": 0, "tl": 0 }, { "code": "91 00 000-220", "name": "CALİPSO 10-24 220V / 50 HZ", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 183500 }, { "code": "13 EE DS-806A", "name": "SCOTCH DS 806A/B350 BİNEK SÖKME TAKMA 10-24 ŞOKLU+PLUS", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 2291.67, "tl": 0 }, { "code": "13 EE STD-205BGT", "name": "TORTERELLİ BST ÇİFT DEVİRLİ ŞOKLU + PLUS (10_24)", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 3000, "tl": 0 }, { "code": "CRGH 0-11124004", "name": "CORGHI ARTIGLIO MASTER FORCE FULL 200-230/1/50-60", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 33000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-11901421", "name": "PROLİNE 324 LL TC CW TB 21 2V 400V/3PH/50H", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 2500, "usd": 0, "tl": 0 }, { "code": "BS 103Tİ 00", "name": "BİSMANT LÜKS ZANİNİ 10-24 380V/60HZ ŞOKLAMALI", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 128760 }, { "code": "70 00 000-2D", "name": "BRAVA MAXI 14-26 380V 2 DEVİRLİ", "ara": "Binek Sökme Takmalar", "alt": "Yarı Otomatik", "eur": 0, "usd": 0, "tl": 169000 }, { "code": "04M 00 000", "name": "BRAVA MOBİL 10-24 380V/50HZ", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 106000 }, { "code": "CRGH 0-11118832/16", "name": "CORGHI ARTIGLIO 5000 Sökme Takma", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 15850, "usd": 0, "tl": 0 }, { "code": "73 00 000-12V", "name": "BRAVA 10-24 12V DC YARI OTOM.", "ara": "Binek Sökme Takmalar", "alt": "Yarı Otomatik", "eur": 0, "usd": 0, "tl": 230000 }, { "code": "47 00 000", "name": "ZANİNİ 10-24 380V TAM OTOM.", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 187000 }, { "code": "91 00 000", "name": "CALİPSO 10-24 380V TAM OTOM.", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 242000 }, { "code": "77 00 000", "name": "BRAVA 10-24 380V YARI OTOM. 2 DEVİR", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 187000 }, { "code": "80 00 000-ML", "name": "CARUZO 12-26 380V MANUEL LEVYE + PLUS OTOMATİK + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 305000 }, { "code": "80Tİ 00 000-ML", "name": "CARUZO 12-26 380V PLUSLI - MANUEL LEVYE - ŞOKLAMALI - HAVA SAATLİ", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 315000 }, { "code": "70 00 000", "name": "BRAVA MAXİ 14-26 380V", "ara": "Binek Sökme Takmalar", "alt": "Yarı Otomatik", "eur": 0, "usd": 0, "tl": 160000 }, { "code": "72 00 000", "name": "ZANİNİ 12-24 380V TAM OTOM. 2 DEVİR", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 199000 }, { "code": "72Tİ 00 000", "name": "ZANİNİ 12-24 380V TAM OTOM. 2 DEVİR + ŞOKLAMA + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 234000 }, { "code": "73 00 000", "name": "BRAVA JUMBO 12-24 380V YARI OTOMATİK", "ara": "Binek Sökme Takmalar", "alt": "Yarı Otomatik", "eur": 0, "usd": 0, "tl": 177000 }, { "code": "93Tİ 00 000-ML", "name": "MANAGER 12-26 380V TAM OTOM. ŞOKLU + PLUS OTOMATİK + HAVA SAAT + MANUEL LEVYE", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 357000 }, { "code": "91Tİ 00 000", "name": "CALİPSO 10-24 380V TAM OTOM. ŞOKLAMA + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 277000 }, { "code": "91Tİ 00 000-2D", "name": "CALİPSO 10-24 380V TAM OTOM. 2 DEVİR + ŞOKLAMA+HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 287000 }, { "code": "93 00 000-ML", "name": "MANAGER 12-26 380V TAM OTOM. + PLUS OTOMATİK + HAVA SAATİ + MANUEL LEVYE", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 347000 }, { "code": "91 00 000-2D", "name": "CALİPSO 10-24 380V TAM OTOM. 2 DEVİR", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 252000 }, { "code": "CRGH 0-11109462/00-16", "name": "CORGHI A 2025 OTOM.LAST.SÖK.TAK.MAK STANDART 24\u0027\u0027", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 6500, "usd": 0, "tl": 0 }, { "code": "CRGH 0-11101462/00-16", "name": "CORGHI A 2030 Tİ 26 DW  MI FULL AUTO SÖKME TAKMA", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 7458, "usd": 0, "tl": 0 }, { "code": "CRGH 0-11118041", "name": "CORGHI A222 2V SÖKME TAKMA MAKİNASI 400/3/50", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 3665, "usd": 0, "tl": 0 }, { "code": "CRGH ART 50", "name": "CORGHI ARTIGLIO 50 Sökme Takma", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 11750, "usd": 0, "tl": 0 }, { "code": "CRGH 0-11108232/00-16", "name": "CORGHI ARTIGLIO 500 Sökme Takma", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 15500, "usd": 0, "tl": 0 }, { "code": "97 00 000", "name": "AVANTGARDE 10-24 380V TAM OTOM.", "ara": "Binek Sökme Takmalar", "alt": "Avantgarde", "eur": 0, "usd": 0, "tl": 175000 }, { "code": "100 00 000", "name": "FAVORİTE 100 10-22 380V TAM OTOM.", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 105500 }, { "code": "CRGH MASTER JOLLY", "name": "CORGHI MASTER JOLLY Sökme Takma", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 18000, "usd": 0, "tl": 0 }, { "code": "100 00 000-2D", "name": "FAVORİTE 100 10-22 380V TAM OTOM. 2 DEVİR", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 113000 }, { "code": "98 00 000-ML", "name": "AVANTGARDE 12-26 380V TAM OTOM. + PLUS OTOMATİK + HAVA SAATİ (MANUEL LEVYE)", "ara": "Binek Sökme Takmalar", "alt": "Avantgarde", "eur": 0, "usd": 0, "tl": 320000 }, { "code": "100 00-48M00", "name": "FAVORİTE 100 10-22 380V TAM OTOM. + PLUS MANUEL", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 126500 }, { "code": "100 00-2D-48M00", "name": "FAVORİTE 100 10-22 380V TAM OTOM. 2 DEVİR + PLUS MANUEL", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 134000 }, { "code": "101 00-48M00", "name": "FAVORİTE 101 10-24 380V TAM OTOM. + PLUS MANUEL", "ara": "Binek Sökme Takmalar", "alt": "Favorite", "eur": 0, "usd": 0, "tl": 129500 }, { "code": "101 00-2D-48M00", "name": "FAVORİTE 101 10-24 380V TAM OTOM. 2 DEVİR + PLUS MANUEL", "ara": "Binek Sökme Takmalar", "alt": "Favorite", "eur": 0, "usd": 0, "tl": 195000 }, { "code": "47 00-4800", "name": "ZANİNİ 10-24 380V TAM OTOM. + PLUS OTOMATİK", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 229000 }, { "code": "47 00-4800-8012", "name": "ZANİNİ 10-24 380V TAM OTOM. + PLUS OTOMATİK + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 256000 }, { "code": "72 00-4800", "name": "ZANİNİ 12-24 380V TAM OTOM. 2 DEVİR + PLUS OTOMATİK", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 241000 }, { "code": "72 00-4800-8012", "name": "ZANİNİ 12-24 380V TAM OTOM. 2 DEVİR + PLUS OTOMATİK + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 276000 }, { "code": "72Tİ 00-4800", "name": "ZANİNİ 12-24 380V TAM OTOM. 2 DEVİR + ŞOKLAMA + HAVA SAATİ + PLUS", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 284000 }, { "code": "91 00-4800", "name": "CALİPSO 10-24 380V TAM OTOM. + PLUS OTOMATİK", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 284000 }, { "code": "91 00-4800-9106", "name": "CALİPSO 10-24 380V TAM OTOM. + PLUS OTOMATİK + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 310000 }, { "code": "91 00-2D-4800", "name": "CALİPSO 10-24 380V TAM OTOM. 2 DEVİR + PLUS OTOMATİK", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 294000 }, { "code": "91 00-2D-4800-9106", "name": "CALİPSO 10-24 380V TAM OTOM. 2 DEVİR + PLUS OTOMATİK + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 320000 }, { "code": "91Tİ 00-4800", "name": "CALİPSO 10-24 380V TAM OTOM. ŞOKLAMA + PLUS + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 320000 }, { "code": "91Tİ 00-2D-4800", "name": "CALİPSO 10-24 380V 2 DEVİR TAM OTOM. ŞOKLAMA + HAVA SAATİ + PLUS", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 330000 }, { "code": "97 00-4800", "name": "AVANTGARDE 10-24 380V TAM OTOM. + PLUS", "ara": "Binek Sökme Takmalar", "alt": "Avantgarde", "eur": 0, "usd": 0, "tl": 209000 }, { "code": "97 00-4800-9106", "name": "AVANTGARDE 10-24 380V TAM OTOM. + PLUS + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "Avantgarde", "eur": 0, "usd": 0, "tl": 235000 }, { "code": "97 00-2D-4800", "name": "AVANTGARDE 10-24 380V TAM OTOM. 2 DEVİR + PLUS", "ara": "Binek Sökme Takmalar", "alt": "Avantgarde", "eur": 0, "usd": 0, "tl": 218000 }, { "code": "97 00-2D-4800-9106", "name": "AVANTGARDE 10-24 380V TAM OTOM. 2 DEVİR + PLUS + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "Avantgarde", "eur": 0, "usd": 0, "tl": 223000 }, { "code": "47 00-8012", "name": "ZANİNİ 10-24 380V TAM OTOM. + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 214000 }, { "code": "47Tİ 00 000", "name": "ZANİNİ 10-24 380V TAM OTOM. ŞOKLAMA + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 222000 }, { "code": "47Tİ 00-4800", "name": "ZANİNİ 10-24 380V TAM OTOM. ŞOKLAMALI + HAVA SAATİ + PLUS", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 255000 }, { "code": "72 00-8012", "name": "ZANİNİ 12-24 380V TAM OTOM. 2 DEVİR + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "New Line", "eur": 0, "usd": 0, "tl": 226000 }, { "code": "91 00-2D-9106", "name": "CALİPSO 10-24 380V TAM OTOM. 2 DEVİR + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 279000 }, { "code": "91 00-9106", "name": "CALİPSO 10-24 380V TAM OTOM. + HAVA SAATİ", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 269000 }, { "code": "CRGH 0-11122503", "name": "CORGHİ A2002 SUPERBİKE 230/1/50", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 3050, "usd": 0, "tl": 0 }, { "code": "91 00-2D-4800-10600", "name": "CALİPSO 10-24 380V TAM OTOM. 2 DEVİR + PLUS OTOMATİK + WHEELİFT", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 251120 }, { "code": "73 00 000-2D", "name": "BRAVA 12-24 380V YARI OTOM. 2 DEVİR", "ara": "Binek Sökme Takmalar", "alt": "Yarı Otomatik", "eur": 0, "usd": 0, "tl": 187000 }, { "code": "CRGH 0-11108225/00-34", "name": "CORGHI ARTIGLIO 500 200-230/1/50-60+SOLL BMW", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 15500, "usd": 0, "tl": 0 }, { "code": "47 40 000", "name": "BİNEK SÖKME TAKMA LASTİK YANAK AÇMA APARAT GRUBU", "ara": "Binek Sökme Takmalar", "alt": "Professionel", "eur": 0, "usd": 0, "tl": 1862.74 }, { "code": "73 00-48SL 00", "name": "BRAVA 12-24 380V YARI OTOMATİK + PLUSLU", "ara": "Binek Sökme Takmalar", "alt": "Yarı Otomatik", "eur": 0, "usd": 0, "tl": 208000 }, { "code": "CRGH 0-11902502/00-16", "name": "CORGHI PROLINE 530 LL Plus Sökme Takma", "ara": "Binek Sökme Takmalar", "alt": "Corghi", "eur": 10000, "usd": 0, "tl": 0 }, { "code": "73 00 000-220V", "name": "BRAVA 12-24 220V / 50 HZ YARI OTOMATİK", "ara": "Binek Sökme Takmalar", "alt": "", "eur": 0, "usd": 0, "tl": 177000 }, { "code": "CRGH 0-21192800/00-16", "name": "CORGHI EM9280 Balans Makinası", "ara": "Balanslar", "alt": "Corghi", "eur": 3708, "usd": 0, "tl": 0 }, { "code": "CRGH EF 14", "name": "CORGHI EF 14 AĞIR VASITA SEYYAR BALANS CIHAZI", "ara": "Balanslar", "alt": "", "eur": 14000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-21193802/00-16", "name": "CORGHI EM9380-C Balans Makinası", "ara": "Balanslar", "alt": "Corghi", "eur": 6000, "usd": 0, "tl": 0 }, { "code": "CRGH EM 9980 C", "name": "CORGHI EM 9980 C FULL OTOM.BİLG.SABİT.BALANS.MAK. 32", "ara": "Balanslar", "alt": "Corghi", "eur": 21000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-21109591/00-16", "name": "CORGHI EM9580-C Dokunmatik Ekran Balans Makinası", "ara": "Balanslar", "alt": "Corghi", "eur": 15000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-21109586/00-16", "name": "CORGHI EM9580-C Balans Makinası", "ara": "Balanslar", "alt": "Corghi", "eur": 7000, "usd": 0, "tl": 0 }, { "code": "CRGH EYE-LIGHT", "name": "CORGHI EYELIGHT Balans Makinası", "ara": "Balanslar", "alt": "Corghi", "eur": 19000, "usd": 0, "tl": 0 }, { "code": "10 02 2112", "name": "ALUTROL 2312 DİJİTAL BALANS MAKİNASI", "ara": "Balanslar", "alt": "Unitrol", "eur": 2100, "usd": 0, "tl": 0 }, { "code": "UNIT 2362-L", "name": "UNITROL 2362 Kamyon Balans Makinası", "ara": "Balanslar", "alt": "Unitrol", "eur": 7000, "usd": 0, "tl": 0 }, { "code": "UNIT 2462-L", "name": "UNİTROL 2462 L SONAR USG BALANS MAKİNASI", "ara": "Balanslar", "alt": "Unitrol", "eur": 7000, "usd": 0, "tl": 0 }, { "code": "UNIT MICRO M", "name": "UNITROL MICRO M Motosiklet Balans Makinası", "ara": "Balanslar", "alt": "Unitrol", "eur": 1625, "usd": 0, "tl": 0 }, { "code": "FAS E539.007", "name": "B202 DİJİTAL BALANS MAKİNASI", "ara": "Balanslar", "alt": "Fasep", "eur": 2150, "usd": 0, "tl": 0 }, { "code": "FAS E622.026", "name": "FASEP B212 DİJİTAL Balans Makinası", "ara": "Balanslar", "alt": "Fasep", "eur": 2500, "usd": 0, "tl": 0 }, { "code": "FAS E666.013", "name": "FASEP V558 Balans Makinası", "ara": "Balanslar", "alt": "Fasep", "eur": 3416.67, "usd": 0, "tl": 0 }, { "code": "FAS E605.030", "name": "FASEP V585 Balans Makinası", "ara": "Balanslar", "alt": "Fasep", "eur": 4166.67, "usd": 0, "tl": 0 }, { "code": "FAS E640.020", "name": "FASEP V643 Balans Makinası", "ara": "Balanslar", "alt": "Fasep", "eur": 5833.33, "usd": 0, "tl": 0 }, { "code": "UNIT 90311000", "name": "UNITROL TOTEM MONOLIHT BALANS MAKINASI (Touch Screen)", "ara": "Balanslar", "alt": "Unitrol", "eur": 4166, "usd": 0, "tl": 0 }, { "code": "UNIT TTM-LP", "name": "UNITROL TOTEM LP HAVALI SIKMALI BALANS MAKİNASI", "ara": "Balanslar", "alt": "Unitrol", "eur": 3333.33, "usd": 0, "tl": 0 }, { "code": "10 04 V684", "name": "FASEP V684 G3 FULL OTOMATİK BALANS MAKİNASI", "ara": "Balanslar", "alt": "Fasep", "eur": 7083.33, "usd": 0, "tl": 0 }, { "code": "UNIT TTM-USG", "name": "UNITROL TOTEM USG Balans Makinası Lcd Ekran", "ara": "Balanslar", "alt": "Unitrol", "eur": 2583.33, "usd": 0, "tl": 0 }, { "code": "10 04 V653G", "name": "V653 G3 FULL OTOMATİK BALANS MAKİNASİ", "ara": "Balanslar", "alt": "Fasep", "eur": 12500, "usd": 0, "tl": 0 }, { "code": "CRGH 0-21192513", "name": "CORGHI EM9250 Motosiklet Balans Makinası", "ara": "Balanslar", "alt": "Corghi", "eur": 2500, "usd": 0, "tl": 0 }, { "code": "CRGH 2121110101/00-16", "name": "CORGHI ET88 Kamyon ve Binek Balans Makinası 230/1/50+PR+WL", "ara": "Balanslar", "alt": "Corghi", "eur": 10000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-21109784/00-16", "name": "CORGHI EM9780-C Dokunmatik Ekran Balans Makinası", "ara": "Balanslar", "alt": "Corghi", "eur": 10000, "usd": 0, "tl": 0 }, { "code": "UNIT MNL", "name": "UNITROL MONOLITH Balans Makinası", "ara": "Balanslar", "alt": "Unitrol", "eur": 4750, "usd": 0, "tl": 0 }, { "code": "10 04 V688", "name": "FASEP V688 G3 Balans Makinası", "ara": "Balanslar", "alt": "Fasep", "eur": 12000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-21109681/00-16", "name": "CORGHI EM9680-C Dokunmatik Ekran Balans Makinası", "ara": "Balanslar", "alt": "Corghi", "eur": 7000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-21109554/00-34", "name": "CORGHI EM9550-C BMW LASERLINE 100-230/1 DD", "ara": "Balanslar", "alt": "Corghi", "eur": 10000, "usd": 0, "tl": 0 }, { "code": "UNIT 24/7 USG", "name": "UNITROL 24/7 USG BALANS MAKİNESİ", "ara": "Balanslar", "alt": "Unitrol", "eur": 2335, "usd": 0, "tl": 0 }, { "code": "MES RR-33 00", "name": "MESSMATİC SEYYAR BALANS MAKİNASI RR-33 380V", "ara": "Balanslar", "alt": "Diğer Markalar", "eur": 0, "usd": 0, "tl": 114000 }, { "code": "UNIT 8479 8997", "name": "UNITROL PATLAK LASTİK TEST HAVUZU", "ara": "Balanslar", "alt": "Unitrol", "eur": 1000, "usd": 0, "tl": 0 }, { "code": "FAS E640.021", "name": "FASEP V633 Bilgisayarlı Lazerli Balans Makinası", "ara": "Balanslar", "alt": "Fasep", "eur": 4916.67, "usd": 0, "tl": 0 }, { "code": "CRGH 0-21101680", "name": "CORGHI ET1680 Ağır Vasıta Balans Makinası LLP WL300 P-AWD PR NOCK", "ara": "Balanslar", "alt": "Corghi", "eur": 14000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-62103301/00-39", "name": "CORGHI PROADAS RS DIGITAL", "ara": "Araç Kalibrosyan", "alt": "Corghi", "eur": 20000, "usd": 0, "tl": 0 }, { "code": "UNIT PPK-2", "name": "UNITROL PPK-2 LASTİK ASANSÖRÜ", "ara": "Araç Kaldırma Liftleri", "alt": "Unitrol", "eur": 700, "usd": 0, "tl": 0 }, { "code": "UNIT PD-2TPL", "name": "UNITROL ÜSTTEN BAĞLANTILI ÇİFT STÜNLU LİFT", "ara": "Araç Kaldırma Liftleri", "alt": "Unitrol", "eur": 3200, "usd": 0, "tl": 0 }, { "code": "PT 152-153196442020", "name": "PETES İKİ SÜTUNLU ELEKTROHİDROLİK LİFT 4.2 TON (ELEKTRİKLİ ARAÇ)", "ara": "Araç Kaldırma Liftleri", "alt": "Diğer Markalar", "eur": 5416.67, "usd": 0, "tl": 0 }, { "code": "PT 152-162255050-H", "name": "PETES 5.5 TON MAKASLI SCLPWF-55Was ROT LİFTİ", "ara": "Araç Kaldırma Liftleri", "alt": "Rot Liftleri", "eur": 19000, "usd": 0, "tl": 0 }, { "code": "13 BS 1M3500", "name": "BAŞARAN 1 MT MAKASLI LİFT 3500 KG", "ara": "Araç Kaldırma Liftleri", "alt": "Diğer Markalar", "eur": 0, "usd": 0, "tl": 130000 }, { "code": "13 BS HP", "name": "BAŞARAN 1 MT MAKASLI LİFT HAVA POMPALI", "ara": "Araç Kaldırma Liftleri", "alt": "", "eur": 0, "usd": 0, "tl": 100000 }, { "code": "BS 42 00", "name": "BİSMANT MOTO LİFT", "ara": "Araç Kaldırma Liftleri", "alt": "", "eur": 0, "usd": 0, "tl": 87300 }, { "code": "CYK 07 000", "name": "CEYKAR 3 TON HİDROLİK LİFT 1MT", "ara": "Araç Kaldırma Liftleri", "alt": "", "eur": 0, "usd": 0, "tl": 21500 }, { "code": "13 LFT 000", "name": "UYGUN 1 MT RESEPSİYON LİFT KİLİTLİ", "ara": "Araç Kaldırma Liftleri", "alt": "Diğer Markalar", "eur": 0, "usd": 0, "tl": 90000 }, { "code": "CRGH 0-43107800/00-15", "name": "ERCO HC4502 CRGHİ LİFT", "ara": "Araç Kaldırma Liftleri", "alt": "Diğer Markalar", "eur": 4000, "usd": 0, "tl": 0 }, { "code": "42 00 000-220V", "name": "MOTO LİFT 220V", "ara": "Araç Kaldırma Liftleri", "alt": "", "eur": 0, "usd": 0, "tl": 51500 }, { "code": "CRGH 0-41106500/00-15", "name": "CORGHİ C510 B 3.2 TON RESEPSİYON 1MT", "ara": "Araç Kaldırma Liftleri", "alt": "Diğer Markalar", "eur": 5, "usd": 0, "tl": 0 }, { "code": "38K 00 000", "name": "PRİMA KİLİTLEMELİ 380V 3.2 TON", "ara": "Araç Kaldırma Liftleri", "alt": "ATEK", "eur": 0, "usd": 0, "tl": 230000 }, { "code": "38K 00 000-KD", "name": "PRİMA KİLİTLEMELİ 380V KADMİUMLU", "ara": "Araç Kaldırma Liftleri", "alt": "ATEK", "eur": 0, "usd": 0, "tl": 255000 }, { "code": "13 EE MT-ML3000", "name": "SCOTCH 1MT LİFT MT-ML3000", "ara": "Araç Kaldırma Liftleri", "alt": "Diğer Markalar", "eur": 0, "usd": 2083.33, "tl": 0 }, { "code": "YING HL-3000A", "name": "HL-3000A MAKASLI 1MT LİFT 3TON", "ara": "Araç Kaldırma Liftleri", "alt": "", "eur": 0, "usd": 1750, "tl": 0 }, { "code": "16RKM 00 000", "name": "RESEPSİYON LİFT MOBİL (KİLİTLEMELİ)", "ara": "Araç Kaldırma Liftleri", "alt": "", "eur": 0, "usd": 0, "tl": 127000 }, { "code": "13 EE STD-7530F", "name": "TORTARELLİ 1M LİFT", "ara": "Araç Kaldırma Liftleri", "alt": "Diğer Markalar", "eur": 0, "usd": 2666.67, "tl": 0 }, { "code": "CRGH 0-42109200/15", "name": "CORGHI ERCO X5000 CT 5.2mt YAVRULU 5 TON ROT LİFTİ", "ara": "Araç Kaldırma Liftleri", "alt": "Rot Liftleri", "eur": 36000, "usd": 0, "tl": 0 }, { "code": "CRGH 0-42116500/15", "name": "CORGHI ERCO XC5000 CT LT 5.2mt YAVRULU 5 TON ROT LİFTİ", "ara": "Araç Kaldırma Liftleri", "alt": "Rot Liftleri", "eur": 15850, "usd": 0, "tl": 0 }, { "code": "CRGH 0-42116510/15", "name": "CORGHI ERCO XC5500 CT LT+I 5.2mt YAVRULU 5 TON ROT LİFTİ", "ara": "Araç Kaldırma Liftleri", "alt": "Rot Liftleri", "eur": 15850, "usd": 0, "tl": 0 }, { "code": "PT 153-122WH-GC4PRO", "name": "PETES İKİ SÜTUNLU HİDROLİK LİFT 4 TON (KÖPRÜLÜ)", "ara": "Araç Kaldırma Liftleri", "alt": "Diğer Markalar", "eur": 3200, "usd": 0, "tl": 0 }, { "code": "38 00 000", "name": "PRİMA 380V 3.2 TON", "ara": "Araç Kaldırma Liftleri", "alt": "ATEK", "eur": 0, "usd": 0, "tl": 223000 }, { "code": "42 00 000", "name": "MOTO LİFT 750kg 1mt", "ara": "Araç Kaldırma Liftleri", "alt": "ATEK", "eur": 0, "usd": 0, "tl": 97000 }, { "code": "16RK 00 000", "name": "RESEPSİYON LİFTİ 3 TON (KİLİTLEMELİ)", "ara": "Araç Kaldırma Liftleri", "alt": "ATEK", "eur": 0, "usd": 0, "tl": 172000 }, { "code": "16RK 00 000-KD", "name": "RESEPSİYON LİFT KİLİTLEMELİ (KADMİUMLU)", "ara": "Araç Kaldırma Liftleri", "alt": "ATEK", "eur": 0, "usd": 0, "tl": 187000 }] };
+    (async () => {
+      try {
+        const r = await fetch('/api/boot');
+        if (r.ok) {
+          const b = await r.json();
+          if (Array.isArray(b.users)) {
+            ONLINE = true;
+            if (b.users.length) { try { localStorage.setItem(K_USERS, JSON.stringify(b.users)) } catch (_) { } }
+            else { const lu = readJ(K_USERS, []); if (lu.some(x => x.r === 'admin')) PEND = apiCall('doc/users', { method: 'PUT', body: JSON.stringify(lu) }).catch(() => { }) }
+          }
+        }
+      } catch (_) { }
+      users = readJ(K_USERS, []);
+      let cat = readJ(K_CAT, null);
+      if (!cat || !Array.isArray(cat.items) || !cat.items.length || cat.items.some(x => x.code === 'System.Xml.XmlElement')) {
+        cat = DEFAULT_CATALOG;
+        writeJ(K_CAT, cat);
+      }
+      items = cat.items;
+      $('#upd').textContent = cat.updated ? 'Son güncelleme: ' + cat.updated + (cat.source ? ' (' + cat.source + ')' : '') : '';
+      const rtData = readJ(K_RATE, null);
+      if (rtData && rtData.eur > 0) {
+        rate = rtData;
+        $('#re').value = rtData.eur;
+        $('#ru').value = rtData.usd || '';
+      }
+      if (!me) {
+        const s = readJ(K_REM, null);
+        if (s) { $('#gu').value = s.u || ''; if (users.some(x => x.u === s.u && x.h === s.h)) { me = s.u; await startSession(s.u, s.h) } }
+      }
+      view();
+      if (!rate || (rate.src !== 'elle girildi' && rate.day !== todayISO())) fetchDailyRates();
+      await Promise.all([reloadImages(), loadLogo()]);
+      if (me) render();
+    })();
+  </script>
+</body>
+
+</html>
